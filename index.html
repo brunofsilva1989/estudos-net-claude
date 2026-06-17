@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carreira em T — Estudo Aprofundado .NET</title>
+<style>
+/* =========================================================
+   IDENTIDADE VISUAL — derivada das imagens do Bruno:
+   fundo quase-preto, accent ciano elétrico (a coluna C#),
+   cards cinza-azulado com profundidade por elevação.
+   ========================================================= */
+:root{
+  --bg:#05080d;
+  --bg-grad-1:#0a1018;
+  --bg-grad-2:#070b12;
+  --panel:#0e1620;
+  --panel-2:#131d29;
+  --card:#1a2531;
+  --card-hi:#212e3d;
+  --card-border:#243140;
+  --ink:#eef4fb;
+  --ink-soft:#aebccd;
+  --ink-mute:#6b7c91;
+  --cyan:#22d3ee;
+  --cyan-deep:#0bb8d6;
+  --cyan-glow:rgba(34,211,238,.35);
+  --cyan-dim:rgba(34,211,238,.10);
+  --green:#34d399;
+  --amber:#fbbf24;
+  --rose:#fb7185;
+  --violet:#a78bfa;
+  --n1:#22d3ee;   /* nível 1 */
+  --n2:#60a5fa;   /* nível 2 */
+  --n3:#a78bfa;   /* nível 3 */
+  --shadow:0 18px 40px -18px rgba(0,0,0,.8);
+  --radius:14px;
+  --mono:'SF Mono',ui-monospace,'Cascadia Code','JetBrains Mono','Fira Code',Consolas,monospace;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 78% -8%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(900px 600px at -5% 18%, rgba(99,102,241,.10), transparent 55%),
+    linear-gradient(160deg,var(--bg-grad-1),var(--bg) 45%,var(--bg-grad-2));
+  background-attachment:fixed;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.55;
+}
+::selection{background:var(--cyan-glow);color:#021016}
+
+/* ---------- LAYOUT ---------- */
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:300px;flex:0 0 300px;
+  background:linear-gradient(180deg,rgba(14,22,32,.95),rgba(8,12,18,.95));
+  border-right:1px solid var(--card-border);
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:22px 16px 40px;
+  backdrop-filter:blur(8px);
+}
+.brand{padding:6px 8px 18px}
+.brand .logo{
+  display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.2px;
+}
+.brand .logo .tmark{
+  font-family:var(--mono);color:var(--cyan);
+  border:1.5px solid var(--cyan);border-radius:8px;
+  padding:1px 9px;font-size:15px;
+  box-shadow:0 0 18px var(--cyan-dim);
+}
+.brand .sub{color:var(--ink-mute);font-size:12px;margin-top:7px;padding-left:2px;letter-spacing:.3px}
+
+/* PROGRESSO GERAL */
+.overall{
+  margin:6px 6px 18px;padding:13px 14px;
+  background:var(--panel);border:1px solid var(--card-border);border-radius:12px;
+}
+.overall .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.overall .pct{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--cyan)}
+.overall .lbl{font-size:11px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.8px}
+.bar{height:7px;border-radius:99px;background:#0b121b;overflow:hidden}
+.bar > i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan-deep),var(--cyan));
+  box-shadow:0 0 12px var(--cyan-glow);transition:width .5s cubic-bezier(.22,1,.36,1);
+}
+
+/* NAV por trilho */
+.nav-group{margin:14px 6px 4px}
+.nav-group > .head{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--ink-mute);padding:6px 8px;
+}
+.nav-group > .head .dot{width:7px;height:7px;border-radius:99px;background:var(--cyan)}
+.nav-group.infra > .head .dot{background:var(--green)}
+.nav-group.boas  > .head .dot{background:var(--violet)}
+.nav-group .mini-bar{flex:1;height:4px;border-radius:99px;background:#0b121b;overflow:hidden;margin-left:4px}
+.nav-group .mini-bar > i{display:block;height:100%;width:0;background:var(--cyan);transition:width .4s ease}
+.nav-group.infra .mini-bar > i{background:var(--green)}
+.nav-group.boas  .mini-bar > i{background:var(--violet)}
+
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 10px;margin:2px 2px;border-radius:9px;
+  font-size:13px;color:var(--ink-soft);cursor:pointer;
+  border:1px solid transparent;transition:background .15s,border-color .15s,color .15s;
+  user-select:none;
+}
+.nav-item:hover{background:var(--card);color:var(--ink)}
+.nav-item.active{background:var(--cyan-dim);border-color:rgba(34,211,238,.4);color:var(--ink)}
+.nav-item .check{
+  width:16px;height:16px;flex:0 0 16px;border-radius:5px;border:1.5px solid var(--ink-mute);
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;transition:.15s;
+}
+.nav-item.done .check{background:var(--green);border-color:var(--green);color:#06210f}
+.nav-item .nv{
+  font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:5px;margin-left:auto;
+  border:1px solid var(--card-border);color:var(--ink-mute);
+}
+.nav-item .nv.n1{color:var(--n1);border-color:rgba(34,211,238,.4)}
+.nav-item .nv.n2{color:var(--n2);border-color:rgba(96,165,250,.4)}
+.nav-item .nv.n3{color:var(--n3);border-color:rgba(167,139,250,.4)}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:14px 30px;
+  background:linear-gradient(180deg,rgba(7,11,18,.92),rgba(7,11,18,.6));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--card-border);
+}
+.search{
+  flex:1;max-width:540px;position:relative;
+}
+.search input{
+  width:100%;padding:10px 14px 10px 40px;
+  background:var(--panel);border:1px solid var(--card-border);border-radius:11px;
+  color:var(--ink);font-size:14px;font-family:var(--sans);outline:none;transition:.15s;
+}
+.search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-dim)}
+.search .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-mute);font-size:15px}
+.search .kbd{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:10px;color:var(--ink-mute);
+  border:1px solid var(--card-border);border-radius:5px;padding:2px 6px;background:#0a111a;
+}
+.topbar .spacer{flex:1}
+.btn{
+  padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;
+  background:var(--card);border:1px solid var(--card-border);color:var(--ink-soft);transition:.15s;
+}
+.btn:hover{background:var(--card-hi);color:var(--ink)}
+.btn.ghost{background:transparent}
+
+.content{padding:34px 40px 90px;max-width:1180px;width:100%;margin:0 auto}
+
+/* HERO */
+.hero{margin-bottom:36px}
+.hero .eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:14px;display:flex;align-items:center;gap:10px;
+}
+.hero .eyebrow::before{content:"";width:28px;height:1px;background:var(--cyan);box-shadow:0 0 8px var(--cyan-glow)}
+.hero h1{
+  font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:800;margin:0 0 14px;letter-spacing:-.5px;
+}
+.hero h1 .em{
+  background:linear-gradient(120deg,var(--cyan),#7dd3fc 60%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:var(--ink-soft);font-size:16px;max-width:680px;margin:0}
+
+/* MAPA EM T */
+.tmap{margin:30px 0 8px}
+.tmap-grid{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;align-items:start}
+.tcol{background:var(--panel);border:1px solid var(--card-border);border-radius:var(--radius);overflow:hidden}
+.tcol.spine{border-color:rgba(34,211,238,.45);box-shadow:0 0 0 1px rgba(34,211,238,.12),0 24px 60px -28px rgba(34,211,238,.4)}
+.tcol .tcol-head{
+  padding:15px 18px;font-weight:800;font-size:15px;letter-spacing:.3px;
+  border-bottom:1px solid var(--card-border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.tcol.spine .tcol-head{
+  background:linear-gradient(120deg,var(--cyan-deep),var(--cyan));color:#022;
+  border-bottom:none;
+}
+.tcol .tcol-head .ct{font-family:var(--mono);font-size:11px;font-weight:600;opacity:.7}
+.tcol.spine .tcol-head .ct{opacity:.85}
+.tcol-body{padding:12px;display:flex;flex-direction:column;gap:8px}
+.lvl-label{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--ink-mute);padding:8px 6px 3px;display:flex;align-items:center;gap:8px;
+}
+.lvl-label b{color:var(--cyan)}
+.lvl-label.l2 b{color:var(--n2)}.lvl-label.l3 b{color:var(--n3)}
+.lvl-label::after{content:"";flex:1;height:1px;background:var(--card-border)}
+.tnode{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 13px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(160deg,var(--card),var(--panel-2));
+  border:1px solid var(--card-border);transition:.16s;font-size:13.5px;
+}
+.tnode:hover{border-color:var(--cyan);transform:translateX(3px);background:var(--card-hi)}
+.tnode .tn-check{
+  width:15px;height:15px;flex:0 0 15px;border-radius:4px;border:1.5px solid var(--ink-mute);
+  display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;
+}
+.tnode.done{border-color:rgba(52,211,153,.4)}
+.tnode.done .tn-check{background:var(--green);border-color:var(--green);color:#06210f}
+.tnode.done .tn-title{color:var(--ink-mute)}
+.tnode .tn-title{flex:1}
+.tnode .tn-nv{font-family:var(--mono);font-size:9.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--card-border);color:var(--ink-mute)}
+
+/* PAINEL DO TÓPICO */
+.topic{display:none;animation:fade .35s ease}
+.topic.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.crumbs{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-mute);margin-bottom:18px;flex-wrap:wrap}
+.crumbs a{color:var(--cyan);cursor:pointer;text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.crumbs .sep{opacity:.5}
+
+.topic-head{
+  display:flex;align-items:flex-start;gap:18px;margin-bottom:8px;flex-wrap:wrap;
+}
+.topic-head .tag{
+  font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:7px;
+  border:1px solid var(--card-border);color:var(--ink-soft);white-space:nowrap;
+}
+.topic-head .tag.spine{color:var(--cyan);border-color:rgba(34,211,238,.4)}
+.topic-head .tag.infra{color:var(--green);border-color:rgba(52,211,153,.4)}
+.topic-head .tag.boas{color:var(--violet);border-color:rgba(167,139,250,.4)}
+.topic-head .tag.n1{color:var(--n1)}.topic-head .tag.n2{color:var(--n2)}.topic-head .tag.n3{color:var(--n3)}
+.topic h2{font-size:clamp(24px,3vw,34px);font-weight:800;margin:0;letter-spacing:-.4px;flex:1;min-width:240px}
+
+.topic .actions{display:flex;gap:10px;margin:18px 0 30px;flex-wrap:wrap}
+.mark-done{
+  display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:11px;cursor:pointer;
+  font-weight:600;font-size:13.5px;border:1px solid var(--green);color:var(--green);background:transparent;transition:.16s;
+}
+.mark-done:hover{background:rgba(52,211,153,.12)}
+.mark-done.is-done{background:var(--green);color:#04210f;border-color:var(--green)}
+.mark-done .bx{width:17px;height:17px;border-radius:5px;border:1.6px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px}
+.mark-done.is-done .bx{background:#04210f;color:var(--green);border-color:#04210f}
+
+/* SEÇÕES de conteúdo */
+.sec{
+  background:linear-gradient(165deg,var(--panel),rgba(10,16,24,.7));
+  border:1px solid var(--card-border);border-radius:var(--radius);
+  margin-bottom:18px;overflow:hidden;box-shadow:var(--shadow);
+}
+.sec .sec-head{
+  display:flex;align-items:center;gap:11px;padding:15px 22px;
+  border-bottom:1px solid var(--card-border);
+  font-weight:700;font-size:13px;letter-spacing:.7px;text-transform:uppercase;
+}
+.sec .sec-head .gi{
+  width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;background:var(--cyan-dim);border:1px solid rgba(34,211,238,.3);
+}
+.sec.teoria .gi{background:var(--cyan-dim);border-color:rgba(34,211,238,.3)}
+.sec.pitfall .gi{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.3)}
+.sec.exercicio .gi{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.3)}
+.sec.quando .gi{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.3)}
+.sec.pitfall .sec-head{color:var(--rose)}
+.sec.exercicio .sec-head{color:var(--amber)}
+.sec.quando .sec-head{color:var(--green)}
+.sec-body{padding:20px 22px}
+.sec-body p{margin:0 0 13px}
+.sec-body p:last-child{margin-bottom:0}
+.sec-body b{color:var(--ink);font-weight:700}
+.sec-body code{
+  font-family:var(--mono);font-size:.88em;background:#0b141d;padding:2px 6px;border-radius:5px;
+  border:1px solid var(--card-border);color:#7dd3fc;
+}
+
+/* CÓDIGO */
+.codeblock{position:relative;margin:0}
+.codeblock .copy{
+  position:absolute;top:10px;right:10px;z-index:2;
+  font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:7px;cursor:pointer;
+  background:#0a131c;border:1px solid var(--card-border);color:var(--ink-mute);transition:.15s;
+}
+.codeblock .copy:hover{color:var(--cyan);border-color:var(--cyan)}
+.codeblock .copy.ok{color:var(--green);border-color:var(--green)}
+pre{
+  margin:0;padding:20px 22px;overflow-x:auto;
+  background:#070d14;border:1px solid var(--card-border);border-radius:var(--radius);
+  font-family:var(--mono);font-size:13px;line-height:1.65;
+}
+pre code{background:none;border:none;padding:0;color:#cdd9e5;font-size:inherit}
+/* syntax highlight tokens */
+.tk-kw{color:#7dd3fc;font-weight:600}
+.tk-typ{color:#5eead4}
+.tk-str{color:#fcd34d}
+.tk-com{color:#5b6b7d;font-style:italic}
+.tk-num{color:#fda4af}
+.tk-fn{color:#c4b5fd}
+.tk-attr{color:#34d399}
+.tk-tag{color:#7dd3fc}
+
+.two-code .codeblock + .codeblock{margin-top:14px}
+.code-cap{font-family:var(--mono);font-size:11px;color:var(--ink-mute);margin:0 0 7px;letter-spacing:.5px}
+
+/* navegação entre tópicos no rodapé */
+.topic-nav{display:flex;justify-content:space-between;gap:14px;margin-top:30px}
+.topic-nav .pager{
+  flex:1;padding:16px 20px;border-radius:12px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--card-border);transition:.16s;max-width:48%;
+}
+.topic-nav .pager:hover{border-color:var(--cyan);background:var(--card)}
+.topic-nav .pager.next{text-align:right;margin-left:auto}
+.topic-nav .pager .dir{font-family:var(--mono);font-size:11px;color:var(--ink-mute);letter-spacing:1px}
+.topic-nav .pager .ttl{font-weight:600;font-size:14px;margin-top:4px;color:var(--ink)}
+.topic-nav .pager.disabled{opacity:.35;pointer-events:none}
+
+/* RESULTADOS DE BUSCA */
+.search-results{display:none}
+.search-results.show{display:block}
+.sr-head{font-size:13px;color:var(--ink-mute);margin-bottom:16px}
+.sr-item{
+  padding:15px 18px;border-radius:12px;margin-bottom:10px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--card-border);transition:.15s;
+}
+.sr-item:hover{border-color:var(--cyan);background:var(--card)}
+.sr-item .sr-title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px}
+.sr-item .sr-snip{color:var(--ink-mute);font-size:13px;margin-top:6px;line-height:1.5}
+.sr-item mark{background:var(--cyan-glow);color:var(--ink);border-radius:3px;padding:0 2px}
+.empty{padding:50px 20px;text-align:center;color:var(--ink-mute)}
+
+/* MOBILE */
+.menu-btn{display:none}
+@media(max-width:980px){
+  .tmap-grid{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;z-index:90;transform:translateX(-100%);transition:transform .28s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menu-btn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--card-border);color:var(--ink);cursor:pointer;font-size:18px}
+  .content{padding:24px 18px 80px}
+  .topbar{padding:12px 16px}
+  .search .kbd{display:none}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80}
+  .scrim.show{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"><span class="tmark">T</span> Carreira .NET</div>
+      <div class="sub">Estudo aprofundado por profundidade</div>
+    </div>
+    <div class="overall">
+      <div class="row">
+        <span class="lbl">Progresso geral</span>
+        <span class="pct" id="overallPct">0%</span>
+      </div>
+      <div class="bar"><i id="overallBar"></i></div>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="search">
+        <span class="ico">⌕</span>
+        <input id="searchInput" type="text" placeholder="Buscar tópico, conceito, código…" autocomplete="off">
+        <span class="kbd">Ctrl K</span>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="homeBtn">◧ Mapa em T</button>
+    </div>
+
+    <div class="content">
+      <!-- HOME / MAPA -->
+      <section id="home">
+        <div class="hero">
+          <div class="eyebrow">Plano de estudo contínuo</div>
+          <h1>Domine o <span class="em">.NET em profundidade</span>,<br>tópico por tópico.</h1>
+          <p>Sua carreira em T: o tronco vertical de C# em três níveis de profundidade, sustentado pelos trilhos de Infraestrutura e Boas Práticas. Cada tópico traz a explicação técnica, código real, a armadilha que derruba a maioria, um exercício para fixar e <em>quando aplicar</em> na prática.</p>
+        </div>
+        <div class="tmap"><div class="tmap-grid" id="tmapGrid"></div></div>
+      </section>
+
+      <!-- BUSCA -->
+      <section class="search-results" id="searchResults">
+        <div class="sr-head" id="srHead"></div>
+        <div id="srList"></div>
+      </section>
+
+      <!-- TÓPICO -->
+      <section class="topic" id="topicPanel"></section>
+    </div>
+  </main>
+</div>
+
+<script>
+// ============================================================
+// CONTEÚDO — PARTE 1
+// Estrutura de cada tópico:
+// { id, titulo, trilho, nivel, teoria, codigo, pitfall, exercicio, quando }
+// trilho: 'csharp' | 'infra' | 'boas'
+// nivel: 1 | 2 | 3  (para csharp) | 0 (infra/boas, sem nível de profundidade)
+// ============================================================
+
+window.CONTEUDO_P1 = [
+
+// ---------- C# NÍVEL 1 ----------
+{
+  id: "logica",
+  titulo: "Lógica de Programação",
+  trilho: "csharp",
+  nivel: 1,
+  teoria: `Lógica de programação é a base de tudo: é a capacidade de decompor um problema em passos ordenados e sem ambiguidade que o computador consegue executar. Antes de qualquer sintaxe, você precisa pensar em termos de <b>entrada → processamento → saída</b>.
+
+Os três pilares são: <b>sequência</b> (passos em ordem), <b>decisão</b> (if/else, switch — caminhos diferentes conforme uma condição) e <b>repetição</b> (for, while — repetir até uma condição mudar). Dominar lógica significa conseguir traçar o fluxo de execução mentalmente, prever o estado das variáveis em cada linha e identificar onde o fluxo pode quebrar (divisão por zero, índice fora do array, loop infinito).
+
+O que diferencia um dev sênior aqui não é saber a sintaxe — é a habilidade de modelar o problema corretamente antes de escrever a primeira linha. A maior parte dos bugs nasce de uma modelagem lógica falha, não de erro de digitação.`,
+  codigo: `// Problema: classificar uma nota e contar aprovados
+int[] notas = { 85, 42, 70, 91, 58 };
+int aprovados = 0;
+
+foreach (int nota in notas)
+{
+    // DECISÃO
+    string status = nota >= 60 ? "Aprovado" : "Reprovado";
+
+    if (nota >= 60)
+        aprovados++; // acumulador: estado que muda a cada iteração
+
+    Console.WriteLine($"Nota {nota}: {status}");
+}
+
+// SAÍDA derivada do PROCESSAMENTO
+double percentual = (double)aprovados / notas.Length * 100;
+Console.WriteLine($"Aprovação: {percentual:F1}%");`,
+  pitfall: `O erro clássico: <code>(double)aprovados / notas.Length</code>. Se você escrever <code>aprovados / notas.Length</code> sem o cast, o C# faz <b>divisão inteira</b> — 2/5 vira 0, não 0.4. O percentual sempre dá 0%. Sempre pense no tipo do resultado, não só dos operandos.`,
+  exercicio: `Escreva um programa que recebe uma lista de temperaturas e retorna: a média, a maior, a menor e quantos dias ficaram acima da média. Faça em uma única passada pelo array quando possível (desafio: a contagem "acima da média" exige duas passadas — entenda por quê).`,
+  quando: `Sempre. Mas o pensamento lógico estruturado brilha especialmente quando você está debugando um problema que "não deveria acontecer" — traçar o fluxo passo a passo no papel resolve 80% desses casos sem precisar de debugger.`
+},
+{
+  id: "csharp-fund",
+  titulo: "C# - Fundamentos",
+  trilho: "csharp",
+  nivel: 1,
+  teoria: `C# é uma linguagem <b>fortemente tipada</b>, <b>orientada a objetos</b> e <b>gerenciada</b> (roda sobre a CLR, com garbage collector). Os fundamentos cobrem: tipos de valor vs tipos de referência, declaração de variáveis, operadores, estruturas de controle, métodos e o sistema de tipos.
+
+A distinção <b>value type vs reference type</b> é a mais importante e a mais negligenciada. Value types (int, double, bool, struct, enum) vivem na <b>stack</b> e são copiados por valor. Reference types (class, string, array, delegate) vivem no <b>heap</b> e a variável guarda apenas um ponteiro. Isso afeta como você passa dados para métodos, como compara objetos (== vs .Equals) e quando mutações afetam ou não outras variáveis.
+
+C# moderno (10+) trouxe muito açúcar sintático: <code>var</code> para inferência de tipo, expressões lambda, pattern matching, records, nullable reference types. Mas tudo isso é construído sobre os fundamentos do CTS (Common Type System).`,
+  codigo: `// Value type: cópia independente
+int a = 10;
+int b = a;      // b recebe uma CÓPIA do valor
+b = 20;
+Console.WriteLine(a); // 10 — a não mudou
+
+// Reference type: mesma instância
+int[] x = { 1, 2, 3 };
+int[] y = x;    // y aponta para o MESMO array
+y[0] = 99;
+Console.WriteLine(x[0]); // 99 — x "mudou" também
+
+// Tipos nullable (C# 8+)
+string? nome = null;          // pode ser nulo, compilador avisa
+int? idade = null;            // int que aceita ausência de valor
+int valor = idade ?? 0;       // null-coalescing: usa 0 se for null
+
+// Pattern matching moderno
+object obj = 42;
+string desc = obj switch
+{
+    int n when n > 100 => "grande",
+    int n             => $"número {n}",
+    string s          => $"texto: {s}",
+    _                 => "desconhecido"
+};`,
+  pitfall: `Comparar strings com <code>==</code> funciona (compara conteúdo), mas comparar objetos customizados com <code>==</code> compara <b>referência</b> por padrão — dois objetos com os mesmos dados retornam <code>false</code>. Para comparar por valor, sobrescreva <code>Equals</code>/<code>GetHashCode</code> ou use um <code>record</code>, que já faz isso automaticamente.`,
+  exercicio: `Crie um método <code>Trocar(ref int a, ref int b)</code> que troca os valores de duas variáveis. Depois tente fazer o mesmo SEM a palavra-chave <code>ref</code> e prove para si mesmo, com Console.WriteLine, por que não funciona. Isso fixa para sempre a diferença entre passar por valor e por referência.`,
+  quando: `É a fundação de absolutamente tudo. O domínio real aqui aparece quando você consegue prever, antes de rodar, se uma mudança em uma variável vai afetar outra — essencial para evitar bugs de estado compartilhado.`
+},
+{
+  id: "oop",
+  titulo: "Conceitos de Orientação a Objetos",
+  trilho: "csharp",
+  nivel: 1,
+  teoria: `OO organiza o código em torno de <b>objetos</b> que encapsulam dados (estado) e comportamento (métodos). Os quatro pilares:
+
+<b>Encapsulamento</b>: esconder o estado interno e expor apenas uma interface controlada (propriedades, métodos públicos). Protege invariantes — regras que devem sempre ser verdadeiras.
+
+<b>Herança</b>: uma classe deriva de outra, reutilizando e especializando comportamento. Poderoso, mas perigoso quando abusado (favoreça composição).
+
+<b>Polimorfismo</b>: o mesmo método se comporta de formas diferentes conforme o tipo real do objeto (métodos <code>virtual</code>/<code>override</code>, interfaces). É o que permite escrever código que opera sobre abstrações.
+
+<b>Abstração</b>: modelar apenas o essencial do domínio, escondendo complexidade (classes abstratas, interfaces).
+
+O salto de qualidade vem de entender que OO não é sobre "criar classes" — é sobre modelar responsabilidades e dependências de forma que o sistema seja extensível sem ser reescrito.`,
+  codigo: `// Abstração + Encapsulamento
+public abstract class Conta
+{
+    private decimal _saldo;              // estado escondido
+    public decimal Saldo => _saldo;      // só leitura externa
+
+    public void Depositar(decimal valor)
+    {
+        if (valor <= 0)                  // invariante protegida
+            throw new ArgumentException("Valor inválido");
+        _saldo += valor;
+    }
+
+    // Polimorfismo: cada conta saca de um jeito
+    public abstract bool Sacar(decimal valor);
+}
+
+public class ContaCorrente : Conta
+{
+    public decimal LimiteChequeEspecial { get; init; } = 500;
+
+    public override bool Sacar(decimal valor)
+    {
+        if (valor <= Saldo + LimiteChequeEspecial)
+        {
+            Depositar(-valor); // reaproveita lógica? não ideal, mas ilustra
+            return true;
+        }
+        return false;
+    }
+}
+
+// Polimorfismo em ação
+Conta conta = new ContaCorrente();
+conta.Depositar(100);
+conta.Sacar(550); // usa a implementação de ContaCorrente`,
+  pitfall: `Abusar de herança cria hierarquias rígidas e frágeis ("class explosion"). O sintoma clássico é querer herdar só para reaproveitar um método — isso é acoplamento disfarçado. Regra prática: <b>herde para "é-um", componha para "tem-um"</b>. Prefira interfaces + composição na dúvida.`,
+  exercicio: `Modele um sistema de formas geométricas: uma classe abstrata <code>Forma</code> com método abstrato <code>CalcularArea()</code>, e as classes <code>Circulo</code>, <code>Retangulo</code>, <code>Triangulo</code>. Depois crie uma lista <code>List&lt;Forma&gt;</code>, adicione formas variadas e calcule a área total iterando — sem nenhum <code>if</code> verificando o tipo. Se você precisou de um <code>if (forma is Circulo)</code>, o polimorfismo não está sendo usado de verdade.`,
+  quando: `OO é o paradigma dominante em .NET corporativo. O domínio real aparece quando você modela um domínio de negócio complexo (pedidos, pagamentos, estoque) e consegue adicionar uma nova regra sem tocar no código existente — isso é o objetivo final de boa modelagem OO.`
+},
+{
+  id: "colecoes",
+  titulo: "C# - Coleções",
+  trilho: "csharp",
+  nivel: 1,
+  teoria: `Coleções armazenam grupos de objetos. Escolher a coleção certa é uma decisão de <b>performance e semântica</b>, não de gosto.
+
+<b>List&lt;T&gt;</b>: array dinâmico. Acesso por índice O(1), busca O(n), inserção no fim amortizada O(1). O padrão para sequências ordenadas.
+
+<b>Dictionary&lt;K,V&gt;</b>: tabela hash. Busca/inserção por chave O(1) em média. Use quando você acessa por uma chave, não por posição.
+
+<b>HashSet&lt;T&gt;</b>: conjunto sem duplicatas. Verificar pertinência (Contains) é O(1). Perfeito para deduplicação e testes de existência.
+
+<b>Queue&lt;T&gt;</b> (FIFO) e <b>Stack&lt;T&gt;</b> (LIFO): filas e pilhas.
+
+Há também as interfaces: <code>IEnumerable&lt;T&gt;</code> (só iterar), <code>ICollection&lt;T&gt;</code> (add/remove/count), <code>IList&lt;T&gt;</code> (acesso por índice). Programe contra a interface mais restrita que atende sua necessidade — isso reduz acoplamento.`,
+  codigo: `// Escolhendo a coleção pela operação dominante
+var lista = new List<string> { "ana", "bia", "ana" };
+
+// Dedup + busca O(1): HashSet
+var unicos = new HashSet<string>(lista); // { "ana", "bia" }
+bool temAna = unicos.Contains("ana");    // O(1)
+
+// Acesso por chave: Dictionary
+var idades = new Dictionary<string, int>
+{
+    ["ana"] = 30,
+    ["bia"] = 25
+};
+if (idades.TryGetValue("ana", out int idade)) // padrão seguro
+    Console.WriteLine(idade);
+
+// FIFO: processamento em ordem de chegada
+var fila = new Queue<string>();
+fila.Enqueue("primeiro");
+fila.Enqueue("segundo");
+string proximo = fila.Dequeue(); // "primeiro"
+
+// Inicialização e iteração eficiente
+var numeros = new List<int>(capacity: 1000); // evita realocações`,
+  pitfall: `Usar <code>List.Contains()</code> dentro de um loop é uma armadilha de performance silenciosa: cada Contains é O(n), então um loop O(n) com Contains vira <b>O(n²)</b>. Em listas pequenas ninguém percebe; em 100 mil itens o sistema trava. Se você precisa de muitos testes de existência, use <code>HashSet</code>.`,
+  exercicio: `Você tem duas listas de e-mails (clientes antigos e novos). Escreva código que retorna: (1) e-mails que estão nas duas, (2) e-mails só na nova, (3) sem duplicatas no total. Faça primeiro com <code>List</code> e loops aninhados, depois refaça com <code>HashSet</code> e os métodos de conjunto (<code>IntersectWith</code>, <code>ExceptWith</code>, <code>UnionWith</code>). Compare a clareza e pense na complexidade.`,
+  quando: `Toda vez que você guarda mais de um item. A pergunta a se fazer é sempre: "qual é a operação que eu mais vou fazer nessa coleção — acessar por índice, por chave, testar existência, ou processar em ordem?" A resposta define a estrutura.`
+},
+{
+  id: "system-io",
+  titulo: "C# - System.IO",
+  trilho: "csharp",
+  nivel: 1,
+  teoria: `<code>System.IO</code> é o namespace para trabalhar com o sistema de arquivos e streams de dados: ler/escrever arquivos, navegar em diretórios, manipular caminhos e processar fluxos de bytes.
+
+Os tipos centrais: <b>File</b>/<b>Directory</b> (operações estáticas rápidas), <b>FileInfo</b>/<b>DirectoryInfo</b> (versão orientada a objeto, melhor para operações múltiplas no mesmo item), <b>Path</b> (manipulação de caminhos de forma cross-platform), e a hierarquia de <b>Stream</b> (FileStream, MemoryStream) com seus leitores/escritores (StreamReader, StreamWriter).
+
+O conceito-chave é <b>Stream</b>: uma abstração de fluxo sequencial de bytes que pode vir de arquivo, rede, memória. Streams são <b>IDisposable</b> — seguram recursos do SO que precisam ser liberados. Por isso o <code>using</code> é obrigatório na prática: garante que o arquivo seja fechado mesmo se uma exceção ocorrer.
+
+Em C# moderno, prefira as versões <b>assíncronas</b> (<code>ReadAllTextAsync</code>, <code>WriteAllLinesAsync</code>) para não bloquear threads em I/O.`,
+  codigo: `using System.IO;
+
+// Caminhos cross-platform (NUNCA concatene com "\\" ou "/")
+string pasta = Path.Combine("dados", "relatorios");
+string arquivo = Path.Combine(pasta, "vendas.txt");
+
+// Garantir que a pasta existe
+Directory.CreateDirectory(pasta);
+
+// Escrita simples (assíncrona)
+await File.WriteAllLinesAsync(arquivo, new[] { "linha 1", "linha 2" });
+
+// Leitura com using — libera o recurso garantidamente
+using (var reader = new StreamReader(arquivo))
+{
+    string? linha;
+    while ((linha = await reader.ReadLineAsync()) != null)
+    {
+        Console.WriteLine(linha);
+    }
+} // arquivo fechado AQUI, mesmo se der exceção
+
+// FileInfo: melhor para múltiplas operações no mesmo arquivo
+var info = new FileInfo(arquivo);
+if (info.Exists)
+    Console.WriteLine($"{info.Name}: {info.Length} bytes");`,
+  pitfall: `Esquecer o <code>using</code> (ou Dispose) em um StreamReader/Writer deixa o arquivo <b>bloqueado</b> pelo processo — a próxima tentativa de abrir dá <code>IOException: file is being used by another process</code>. E ler arquivo inteiro com <code>ReadAllText</code> em um arquivo de 2GB estoura a memória; para arquivos grandes, leia linha a linha via stream.`,
+  exercicio: `Escreva um programa que lê um arquivo CSV grande linha a linha (sem carregar tudo na memória), conta quantas linhas contêm uma palavra-chave passada como argumento, e escreve as linhas encontradas em um novo arquivo. Use <code>using</code> corretamente e as versões assíncronas. Teste o que acontece se o arquivo de origem não existir e trate a exceção.`,
+  quando: `Sempre que dados saem ou entram do seu programa via disco: logs, importação/exportação, processamento de relatórios, leitura de configuração. O domínio de streams também transfere direto para rede e compressão.`
+},
+{
+  id: "memoria",
+  titulo: "C# - Gerenciamento de Memória",
+  trilho: "csharp",
+  nivel: 1,
+  teoria: `Em .NET, a memória é <b>gerenciada</b>: você não dá <code>free()</code> manualmente como em C. O <b>Garbage Collector (GC)</b> identifica objetos no heap que não têm mais referências vivas e libera essa memória automaticamente.
+
+Mas "gerenciada" não significa "que você pode ignorar". Entender o modelo evita vazamentos e problemas de performance:
+
+<b>Stack vs Heap</b>: value types e referências locais ficam na stack (liberação automática ao sair do escopo); objetos vão para o heap (responsabilidade do GC).
+
+<b>Gerações</b>: o GC organiza o heap em Gen 0 (objetos novos, coletados com frequência), Gen 1 (sobreviventes) e Gen 2 (longa vida). Objetos que sobrevivem "sobem" de geração. Isso torna a coleta de objetos efêmeros muito rápida.
+
+<b>Recursos não gerenciados</b>: arquivos, conexões, handles do SO. O GC NÃO sabe liberá-los corretamente no tempo certo — por isso existe <code>IDisposable</code> e o padrão <code>using</code>/<code>Dispose</code>.
+
+<b>Vazamentos em código gerenciado</b> existem: acontecem quando você mantém referências vivas sem querer (event handlers não desinscritos, caches que crescem infinitamente, coleções estáticas).`,
+  codigo: `// IDisposable: liberação determinística de recursos não gerenciados
+public class GerenciadorArquivo : IDisposable
+{
+    private FileStream? _stream;
+
+    public GerenciadorArquivo(string caminho)
+        => _stream = File.OpenRead(caminho);
+
+    public void Dispose()
+    {
+        _stream?.Dispose(); // libera o handle do SO AGORA
+        _stream = null;
+    }
+}
+
+// using garante Dispose mesmo com exceção
+using (var g = new GerenciadorArquivo("dados.txt"))
+{
+    // usa o recurso
+} // Dispose() chamado aqui, deterministicamente
+
+// VAZAMENTO clássico: event handler não removido
+public class Componente
+{
+    public Componente(Publicador p)
+        => p.Evento += AoDisparar; // referência mantém este objeto vivo!
+    void AoDisparar(object? s, EventArgs e) { }
+    // Sem 'p.Evento -= AoDisparar' este objeto nunca é coletado
+}
+
+// Forçar coleta (quase nunca faça isso — só para entender)
+GC.Collect();
+long memoria = GC.GetTotalMemory(forceFullCollection: false);`,
+  pitfall: `O maior mal-entendido: achar que o GC libera <b>tudo</b>. Ele não libera recursos não gerenciados no tempo certo — uma conexão de banco "esquecida" pode esgotar o pool muito antes do GC rodar. Outro: chamar <code>GC.Collect()</code> manualmente "para otimizar" quase sempre <b>piora</b> a performance, pois interfere na heurística de gerações.`,
+  exercicio: `Crie uma classe que implementa <code>IDisposable</code> e abre um <code>StreamWriter</code>. Instancie-a dentro e fora de um bloco <code>using</code>. Adicione um <code>Console.WriteLine</code> no <code>Dispose</code> e observe exatamente <b>quando</b> ele é chamado em cada caso. Depois, pesquise e implemente o "Dispose Pattern" completo (com finalizer e <code>Dispose(bool disposing)</code>) e entenda por que ele existe.`,
+  quando: `O conhecimento de Dispose/using é diário (qualquer recurso de I/O, banco, rede). O conhecimento profundo de gerações e GC vira crítico quando você otimiza aplicações de alta carga, onde pausas de GC e alocações excessivas viram gargalo real.`
+},
+{
+  id: "nuget",
+  titulo: "NuGet",
+  trilho: "csharp",
+  nivel: 1,
+  teoria: `NuGet é o <b>gerenciador de pacotes</b> oficial do .NET. Pacotes são bibliotecas reutilizáveis (.nupkg) publicadas em um feed (o nuget.org público ou feeds privados da empresa). Em vez de copiar DLLs manualmente, você declara dependências e o NuGet resolve, baixa e versiona tudo.
+
+Conceitos-chave:
+
+<b>Versionamento semântico (SemVer)</b>: <code>MAJOR.MINOR.PATCH</code>. Major = mudança que quebra compatibilidade; Minor = nova funcionalidade compatível; Patch = correção. Saber ler isso evita atualizar e quebrar o build.
+
+<b>Resolução de dependências transitivas</b>: se você instala o pacote A que depende de B, o NuGet traz B automaticamente. Conflitos de versão entre dependências transitivas são uma fonte real de dor ("diamond dependency").
+
+<b>PackageReference</b>: no .csproj moderno, dependências ficam como <code>&lt;PackageReference&gt;</code>. O arquivo <code>packages.lock.json</code> pode fixar versões exatas para builds reproduzíveis.`,
+  codigo: `<!-- No arquivo .csproj -->
+<ItemGroup>
+  <!-- Versão exata -->
+  <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+
+  <!-- Faixa: >= 6.0.0 e < 7.0.0 (aceita updates minor/patch) -->
+  <PackageReference Include="Serilog" Version="[6.0.0,7.0.0)" />
+</ItemGroup>
+
+<!-- Comandos no terminal (.NET CLI) -->
+<!--
+  dotnet add package Newtonsoft.Json --version 13.0.3
+  dotnet list package                  # lista dependências
+  dotnet list package --outdated       # mostra atualizações
+  dotnet list package --vulnerable     # mostra falhas de segurança!
+  dotnet restore                       # baixa tudo
+-->`,
+  pitfall: `Atualizar um pacote MAJOR sem ler o changelog é pedir para o build quebrar — major significa "quebrei algo de propósito". Outro perigo: pacotes abandonados ou com <b>vulnerabilidades conhecidas</b>. Rode <code>dotnet list package --vulnerable</code> periodicamente; muitos projetos carregam falhas de segurança via dependências transitivas que ninguém escolheu diretamente.`,
+  exercicio: `Crie um projeto console e adicione o pacote <code>Serilog</code> e <code>Serilog.Sinks.Console</code> via <code>dotnet add package</code>. Configure um logger e escreva logs estruturados. Depois rode <code>dotnet list package --include-transitive</code> e desenhe a árvore de dependências que esse simples logger trouxe. Entenda quantas bibliotecas você "instalou" sem perceber.`,
+  quando: `Em todo projeto real. O domínio profundo importa quando você gerencia dependências de um sistema grande: resolver conflitos de versão, auditar segurança da cadeia de suprimentos e manter builds reproduzíveis são responsabilidades de quem é referência técnica no time.`
+}
+
+];
+// ============================================================
+// CONTEÚDO — PARTE 2 — C# NÍVEL 2 DE PROFUNDIDADE
+// ============================================================
+
+window.CONTEUDO_P2 = [
+
+{
+  id: "clr",
+  titulo: "CLR (Common Language Runtime)",
+  trilho: "csharp",
+  nivel: 2,
+  teoria: `A CLR é a <b>máquina virtual</b> sobre a qual todo código .NET roda. Quando você compila C#, não gera código de máquina direto — gera <b>IL (Intermediate Language)</b>, um bytecode independente de plataforma. A CLR então faz a compilação <b>JIT (Just-In-Time)</b>: traduz o IL para código nativo da CPU no momento da execução.
+
+Responsabilidades da CLR:
+<b>Gerenciamento de memória</b> (o GC vive aqui), <b>verificação de tipos</b> (type safety), <b>tratamento de exceções</b>, <b>segurança</b>, e o <b>JIT</b>.
+
+Por que isso importa para você como dev avançado: entender que existe uma camada de tradução explica o <b>warmup</b> (a primeira execução de um método é mais lenta porque está sendo compilada), o <b>tiered compilation</b> (a CLR moderna recompila métodos "quentes" com mais otimização) e tecnologias como <b>AOT (Ahead-of-Time)</b>, que pré-compilam tudo para nativo, eliminando o JIT — crucial para startup rápido em serverless e containers.
+
+O ecossistema também tem o conceito de <b>assemblies</b> (.dll/.exe), <b>metadata</b> (a CLR sabe a estrutura de todos os tipos em runtime — é o que possibilita Reflection) e o <b>CTS/CLS</b> (sistema de tipos comum que permite C#, F# e VB conversarem).`,
+  codigo: `// Você nunca "chama" a CLR diretamente — ela é o ambiente.
+// Mas pode observar seus efeitos:
+
+using System.Runtime.CompilerServices;
+using System.Reflection;
+
+// 1) Metadata em runtime (a CLR conhece toda a estrutura de tipos)
+Type tipo = typeof(string);
+Console.WriteLine(tipo.Assembly.FullName);        // de qual assembly veio
+Console.WriteLine(tipo.GetMethods().Length);      // quantos métodos tem
+
+// 2) Forçar JIT de um método (warmup manual)
+[MethodImpl(MethodImplOptions.NoInlining)]
+static int Calcular(int n) => n * n + 1;
+
+// Primeira chamada: JIT compila. Próximas: nativo já pronto.
+var sw = System.Diagnostics.Stopwatch.StartNew();
+Calcular(10);                  // inclui custo de JIT
+sw.Stop();
+Console.WriteLine($"1ª chamada (com JIT): {sw.Elapsed.TotalMicroseconds}us");
+
+// 3) Informação do runtime atual
+Console.WriteLine(System.Runtime.InteropServices
+    .RuntimeInformation.FrameworkDescription); // ".NET 8.0.x"`,
+  pitfall: `Fazer benchmark medindo a <b>primeira</b> execução de um método e tirar conclusões. Essa medição inclui o custo do JIT e dá números enganosos. Por isso bibliotecas como <code>BenchmarkDotNet</code> existem: elas fazem "warmup" (executam várias vezes para o JIT compilar e estabilizar) antes de medir de verdade.`,
+  exercicio: `Instale o pacote <code>BenchmarkDotNet</code>. Escreva dois métodos que fazem a mesma coisa de jeitos diferentes (ex: concatenar 10.000 strings com <code>+</code> vs com <code>StringBuilder</code>) e rode o benchmark. Observe o relatório: a diferença gigante prova por que medir sem warmup engana. Bônus: leia sobre o que é "Tiered Compilation" e desabilite-o via variável de ambiente para ver o impacto.`,
+  quando: `O conhecimento da CLR vira decisivo em otimização de performance, escolha entre JIT e AOT (apps serverless/CLI que precisam de startup instantâneo), e diagnóstico de problemas de baixo nível. É o que separa quem "usa C#" de quem entende o que acontece por baixo.`
+},
+{
+  id: "di",
+  titulo: "Injeção de Dependências",
+  trilho: "csharp",
+  nivel: 2,
+  teoria: `Injeção de Dependências (DI) é a aplicação prática do princípio de <b>Inversão de Controle (IoC)</b>: em vez de uma classe criar suas próprias dependências (<code>new Servico()</code>), ela as <b>recebe de fora</b>, normalmente pelo construtor. Quem cria e fornece as dependências é o <b>container de DI</b>.
+
+Por que isso é transformador:
+<b>Desacoplamento</b>: a classe depende de uma abstração (interface), não de uma implementação concreta. Você troca a implementação sem tocar na classe.
+<b>Testabilidade</b>: em testes, você injeta um mock/fake no lugar do serviço real.
+<b>Ciclo de vida gerenciado</b>: o container controla quando criar e destruir objetos.
+
+No .NET, o container é nativo (<code>IServiceCollection</code>/<code>IServiceProvider</code>). Os três <b>tempos de vida (lifetimes)</b> são o ponto mais importante e mais confundido:
+
+<b>Transient</b>: nova instância a cada solicitação.
+<b>Scoped</b>: uma instância por "escopo" (em web, por requisição HTTP).
+<b>Singleton</b>: uma única instância para toda a aplicação.
+
+Escolher o lifetime errado causa bugs sutis e graves (ex: injetar um Scoped dentro de um Singleton "captura" o scoped e quebra o ciclo de vida).`,
+  codigo: `// 1) Defina a abstração
+public interface INotificador { void Enviar(string msg); }
+
+// 2) Implementação concreta
+public class NotificadorEmail : INotificador
+{
+    public void Enviar(string msg) => Console.WriteLine($"Email: {msg}");
+}
+
+// 3) A classe RECEBE a dependência (não cria)
+public class ServicoPedido
+{
+    private readonly INotificador _notificador;
+    public ServicoPedido(INotificador notificador) // injeção via construtor
+        => _notificador = notificador;
+
+    public void Finalizar() => _notificador.Enviar("Pedido finalizado!");
+}
+
+// 4) Registro no container (Program.cs)
+var services = new ServiceCollection();
+services.AddTransient<INotificador, NotificadorEmail>(); // lifetime
+services.AddScoped<ServicoPedido>();
+
+var provider = services.BuildServiceProvider();
+
+// 5) Resolução — o container monta o grafo de dependências
+var servico = provider.GetRequiredService<ServicoPedido>();
+servico.Finalizar();
+// Para trocar para SMS, basta mudar o registro. ServicoPedido nem sabe.`,
+  pitfall: `O <b>"captive dependency"</b>: registrar um serviço <code>Scoped</code> (ex: DbContext) e injetá-lo dentro de um <code>Singleton</code>. O singleton é criado uma vez e segura aquela instância scoped <b>para sempre</b>, quebrando o ciclo por requisição — o DbContext vira compartilhado entre todas as requisições, causando erros de concorrência e dados misturados. Regra: nunca injete um lifetime mais curto dentro de um mais longo.`,
+  exercicio: `Monte um console app com DI nativo. Crie uma interface <code>IRelogio</code> com <code>DateTime Agora()</code> e uma implementação real. Injete-a em um serviço. Agora escreva um teste onde você injeta um <code>RelogioFake</code> que sempre retorna uma data fixa — prove que conseguiu testar lógica dependente de tempo sem depender do relógio real. Depois registre um serviço como Transient, Scoped e Singleton e logue o <code>GetHashCode</code> da instância em múltiplas resoluções para VER a diferença de lifetime.`,
+  quando: `DI é a espinha dorsal de toda aplicação .NET moderna (ASP.NET Core é construído inteiramente sobre ela). O domínio dos lifetimes é o que evita os bugs de concorrência mais difíceis de diagnosticar em produção.`
+},
+{
+  id: "linq",
+  titulo: "LINQ",
+  trilho: "csharp",
+  nivel: 2,
+  teoria: `LINQ (Language Integrated Query) é uma API de <b>consulta unificada</b> para coleções, bancos de dados, XML — qualquer fonte que implemente <code>IEnumerable&lt;T&gt;</code> ou <code>IQueryable&lt;T&gt;</code>. Permite escrever consultas declarativas ("o quê") em vez de loops imperativos ("como").
+
+Dois conceitos avançados separam o iniciante do avançado:
+
+<b>Execução adiada (deferred execution)</b>: uma query LINQ não executa quando você a define — só quando você a <b>itera</b> (foreach, ToList, Count, First). Isso permite compor queries em partes e otimizar, mas causa surpresas: a query reflete o estado da fonte no momento da iteração, não da definição. Pode até reexecutar a cada iteração.
+
+<b>IEnumerable vs IQueryable</b>: <code>IEnumerable</code> executa em memória (LINQ to Objects). <code>IQueryable</code> traduz a query para outra linguagem — em EF Core, vira SQL executado no banco. Confundir os dois faz você trazer a tabela inteira para a memória e filtrar no C# (desastre de performance) em vez de filtrar no banco.
+
+Os operadores se dividem em: filtragem (Where), projeção (Select, SelectMany), ordenação (OrderBy), agrupamento (GroupBy), junção (Join), agregação (Sum, Count, Aggregate) e quantificadores (Any, All).`,
+  codigo: `var pedidos = new[]
+{
+    new { Cliente = "Ana", Valor = 150m, Cidade = "SP" },
+    new { Cliente = "Bia", Valor = 90m,  Cidade = "RJ" },
+    new { Cliente = "Ana", Valor = 200m, Cidade = "SP" },
+};
+
+// Sintaxe de método (mais comum)
+var totalPorCliente = pedidos
+    .GroupBy(p => p.Cliente)
+    .Select(g => new {
+        Cliente = g.Key,
+        Total = g.Sum(p => p.Valor),
+        Qtd = g.Count()
+    })
+    .OrderByDescending(x => x.Total);
+
+foreach (var item in totalPorCliente)
+    Console.WriteLine($"{item.Cliente}: {item.Total} ({item.Qtd} pedidos)");
+
+// Execução adiada demonstrada:
+var caros = pedidos.Where(p => { Console.WriteLine($"avaliando {p.Cliente}"); return p.Valor > 100; });
+Console.WriteLine("Query definida, NADA executou ainda.");
+var lista = caros.ToList(); // SÓ AQUI o Where roda
+
+// Quantificadores (param a iteração cedo — eficientes)
+bool temGrande = pedidos.Any(p => p.Valor > 180); // para no 1º match`,
+  pitfall: `<b>Múltipla enumeração</b>: chamar <code>.Count()</code> e depois <code>foreach</code> na mesma query <code>IEnumerable</code> executa a consulta <b>duas vezes</b> — se a fonte é um banco, são duas idas ao banco. Materialize uma vez com <code>.ToList()</code> se for usar o resultado várias vezes. E em EF Core: chamar um método C# que o tradutor não conhece dentro de um <code>Where</code> de <code>IQueryable</code> força a avaliação client-side e traz tudo para a memória.`,
+  exercicio: `Pegue uma lista de 1000 objetos "Funcionário" (nome, depto, salário). Escreva queries LINQ para: (1) salário médio por departamento, (2) os 3 mais bem pagos de cada departamento, (3) departamentos onde todos ganham acima de X. Depois reescreva a query (1) como um loop imperativo com Dictionary e compare a legibilidade. Por fim, force uma múltipla enumeração de propósito, adicione um <code>Console.WriteLine</code> dentro do <code>Where</code> e conte quantas vezes ele dispara.`,
+  quando: `LINQ é usado o tempo todo em .NET. O domínio profundo (deferred execution, IQueryable) é crítico ao trabalhar com EF Core: é a diferença entre uma query que filtra 10 milhões de linhas no banco e uma que traz tudo para a RAM e derruba o servidor.`
+},
+{
+  id: "serializacao",
+  titulo: "C# - Serialização",
+  trilho: "csharp",
+  nivel: 2,
+  teoria: `Serialização é converter um objeto em memória para um formato <b>transportável/persistível</b> (texto JSON, XML, ou bytes binários) e desserialização é o caminho de volta. É o que permite enviar objetos pela rede (APIs), salvar em disco, ou colocar em cache/fila.
+
+No .NET moderno, o padrão é <b>System.Text.Json</b> (nativo, rápido, async-friendly), que substituiu o Newtonsoft.Json em projetos novos — embora o Newtonsoft ainda seja comum por ser mais flexível.
+
+Pontos que definem domínio avançado:
+<b>Configuração via JsonSerializerOptions</b>: camelCase vs PascalCase, ignorar nulos, indentação, tratamento de enums.
+<b>Atributos</b>: <code>[JsonPropertyName]</code>, <code>[JsonIgnore]</code>, <code>[JsonConverter]</code> para controlar o mapeamento.
+<b>Conversores customizados</b>: quando o tipo não serializa do jeito padrão (ex: um enum que vira string, um DateTime em formato específico).
+<b>Performance</b>: serialização é um gargalo comum em APIs de alto tráfego; <code>System.Text.Json</code> com source generators (<code>JsonSerializerContext</code>) elimina reflection em runtime.
+
+Segurança: nunca desserialize dados não confiáveis com serializadores que instanciam tipos arbitrários — é um vetor clássico de execução remota de código.`,
+  codigo: `using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public class Produto
+{
+    [JsonPropertyName("nome_produto")]   // controla o nome no JSON
+    public string Nome { get; set; } = "";
+
+    public decimal Preco { get; set; }
+
+    [JsonIgnore]                          // não serializa
+    public string SegredoInterno { get; set; } = "";
+
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public Status Estado { get; set; }
+}
+public enum Status { Ativo, Inativo }
+
+// Serialização com opções
+var options = new JsonSerializerOptions
+{
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+    WriteIndented = true,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+};
+
+var produto = new Produto { Nome = "Café", Preco = 25.9m, Estado = Status.Ativo };
+string json = JsonSerializer.Serialize(produto, options);
+Console.WriteLine(json);
+
+// Desserialização
+Produto? voltou = JsonSerializer.Deserialize<Produto>(json, options);
+
+// Assíncrono para streams (APIs, arquivos)
+await using var stream = File.Create("produto.json");
+await JsonSerializer.SerializeAsync(stream, produto, options);`,
+  pitfall: `Esquecer que <code>System.Text.Json</code>, por padrão, é <b>case-sensitive</b> e só desserializa propriedades públicas com setter. Um JSON com <code>"nome"</code> não preenche uma propriedade <code>Nome</code> a menos que você habilite <code>PropertyNameCaseInsensitive</code>. Resultado: objeto desserializado com campos nulos e nenhum erro — bug silencioso. Outro: desserializar entrada de usuário em tipos com lógica no construtor/setter pode ser explorado.`,
+  exercicio: `Crie uma classe com um <code>DateTime</code>, um <code>enum</code> e uma propriedade que você quer que apareça com nome diferente no JSON. Serialize-a e ajuste as opções até o JSON sair exatamente como uma API REST esperaria (camelCase, datas em ISO, enum como string). Depois escreva um <code>JsonConverter</code> customizado para um tipo <code>Money</code> que sempre serializa com 2 casas decimais. Teste o round-trip (serializar → desserializar → comparar).`,
+  quando: `Onipresente em qualquer sistema que se comunica: APIs REST, mensageria, cache distribuído (Redis), persistência de documentos. O domínio de conversores e performance importa em APIs de alto volume onde a (de)serialização vira gargalo medível.`
+},
+{
+  id: "multithreading",
+  titulo: "C# - Multithreading",
+  trilho: "csharp",
+  nivel: 2,
+  teoria: `Multithreading e programação assíncrona permitem que seu código faça várias coisas "ao mesmo tempo" — mas há uma distinção crucial:
+
+<b>Paralelismo</b> (CPU-bound): dividir trabalho computacional pesado entre múltiplos núcleos (ex: processar imagens). Use <code>Task</code>, <code>Parallel.For</code>, PLINQ.
+
+<b>Concorrência assíncrona</b> (I/O-bound): liberar a thread enquanto espera por algo externo (rede, disco, banco) em vez de bloqueá-la. Use <code>async</code>/<code>await</code>. Aqui não há mais threads trabalhando — há melhor uso da thread que existe.
+
+O modelo <b>async/await</b> é o coração do C# moderno. Um método <code>async</code> que faz <code>await</code> em uma operação de I/O <b>devolve a thread</b> ao pool enquanto espera, e a retoma (possivelmente em outra thread) quando a operação completa. Isso permite que um servidor web atenda milhares de requisições com poucas threads.
+
+Os perigos da concorrência: <b>race conditions</b> (duas threads alterando o mesmo estado), <b>deadlocks</b> (duas threads esperando uma à outra), e <b>tearing</b> (leitura de valor parcialmente atualizado). As ferramentas de sincronização: <code>lock</code>, <code>Interlocked</code>, <code>SemaphoreSlim</code>, e tipos thread-safe (<code>ConcurrentDictionary</code>).`,
+  codigo: `// I/O-bound: async/await libera a thread durante a espera
+async Task<string> BaixarAsync(HttpClient http, string url)
+{
+    // a thread é LIBERADA aqui durante a requisição de rede
+    return await http.GetStringAsync(url);
+}
+
+// Paralelismo real (CPU-bound)
+async Task ProcessarTudoAsync()
+{
+    var http = new HttpClient();
+    var urls = new[] { "https://a.com", "https://b.com", "https://c.com" };
+
+    // Dispara as 3 requisições CONCORRENTEMENTE e espera todas
+    var tasks = urls.Select(u => BaixarAsync(http, u));
+    string[] resultados = await Task.WhenAll(tasks);
+}
+
+// Race condition + correção
+int contador = 0;
+object trava = new();
+
+Parallel.For(0, 100_000, i =>
+{
+    // SEM lock: race condition, resultado < 100000
+    lock (trava) { contador++; }            // correção 1: lock
+});
+
+// Correção 2 (mais rápida para incremento): Interlocked
+int contador2 = 0;
+Parallel.For(0, 100_000, i => Interlocked.Increment(ref contador2));
+
+// Limitar concorrência (ex: máx 5 chamadas simultâneas)
+var semaforo = new SemaphoreSlim(5);
+async Task ComLimite(Func<Task> trabalho)
+{
+    await semaforo.WaitAsync();
+    try { await trabalho(); }
+    finally { semaforo.Release(); }
+}`,
+  pitfall: `<b>async void</b> (exceto em event handlers): exceções nele não podem ser capturadas e <b>derrubam o processo</b>. Use sempre <code>async Task</code>. E o <b>deadlock clássico</b>: chamar <code>.Result</code> ou <code>.Wait()</code> em código async dentro de um contexto com SynchronizationContext (apps desktop/legados) trava a aplicação inteira. Regra de ouro: <b>"async all the way"</b> — uma vez async, sempre async até o topo; nunca bloqueie em código assíncrono.`,
+  exercicio: `Escreva um método que baixa 10 URLs. Faça primeiro de forma sequencial (await um por vez) e meça o tempo. Depois refaça com <code>Task.WhenAll</code> e meça de novo — entenda por que o segundo é ~10x mais rápido sem usar mais threads. Em seguida, crie um contador incrementado por 1 milhão de operações em <code>Parallel.For</code> SEM proteção e veja o resultado errado; conserte com <code>Interlocked</code> e depois com <code>lock</code>, comparando a performance.`,
+  quando: `async/await é obrigatório em qualquer app moderno com I/O (toda API, todo acesso a banco). Paralelismo e sincronização avançada entram em cena no processamento de dados em lote, pipelines e qualquer cenário de alta performance. É um dos tópicos que mais distingue desenvolvedores pleno/sênior.`
+},
+{
+  id: "aspnet",
+  titulo: "ASP.NET Core",
+  trilho: "csharp",
+  nivel: 2,
+  teoria: `ASP.NET Core é o framework para construir <b>aplicações web e APIs</b> em .NET — cross-platform, de alta performance, construído inteiramente sobre DI e configuração modular.
+
+Conceitos arquiteturais centrais:
+
+<b>Pipeline de Middleware</b>: cada requisição HTTP passa por uma cadeia de componentes (middlewares) em ordem. Cada um pode processar a requisição, passar adiante (<code>next()</code>), ou curto-circuitar. Autenticação, CORS, tratamento de erros, logging — tudo é middleware. A <b>ordem importa muito</b>.
+
+<b>Minimal APIs vs Controllers</b>: o estilo moderno (Minimal API) define endpoints diretamente com <code>app.MapGet(...)</code>; o estilo clássico usa controllers com atributos. Ambos coexistem.
+
+<b>Model binding e validação</b>: o framework converte automaticamente dados da requisição (rota, query, body JSON) em objetos C# e valida via Data Annotations.
+
+<b>Injeção de dependências integrada</b>: serviços registrados no container são injetados nos endpoints/controllers, geralmente com lifetime Scoped (por requisição).
+
+<b>Configuração e ambientes</b>: <code>appsettings.json</code> + variáveis de ambiente + secrets, com perfis por ambiente (Development/Production).`,
+  codigo: `var builder = WebApplication.CreateBuilder(args);
+
+// Registro de serviços (DI)
+builder.Services.AddScoped<IRepositorioPedido, RepositorioPedido>();
+builder.Services.AddEndpointsApiExplorer();
+
+var app = builder.Build();
+
+// PIPELINE de middleware — a ORDEM define o comportamento
+app.UseExceptionHandler("/erro");   // 1º: captura erros de tudo abaixo
+app.UseHttpsRedirection();
+app.UseAuthentication();             // antes de Authorization!
+app.UseAuthorization();
+
+// Minimal API: endpoint com DI e model binding automáticos
+app.MapGet("/pedidos/{id:int}", async (int id, IRepositorioPedido repo) =>
+{
+    var pedido = await repo.BuscarAsync(id);
+    return pedido is not null
+        ? Results.Ok(pedido)
+        : Results.NotFound();        // retorna 404 corretamente
+});
+
+app.MapPost("/pedidos", async (PedidoDto dto, IRepositorioPedido repo) =>
+{
+    // dto já veio desserializado e (idealmente) validado do body JSON
+    var id = await repo.CriarAsync(dto);
+    return Results.Created($"/pedidos/{id}", dto);
+});
+
+app.Run();`,
+  pitfall: `A <b>ordem do middleware</b> é a causa de bugs sutis: registrar <code>UseAuthorization()</code> antes de <code>UseAuthentication()</code> faz a autorização rodar sem saber quem é o usuário — tudo retorna 401/403 sem motivo aparente. Outro: registrar um serviço como Singleton e usar <code>DbContext</code> dentro dele (o DbContext é Scoped — captive dependency, gera erros de concorrência em produção).`,
+  exercicio: `Crie uma Minimal API com um CRUD em memória de "Tarefas" (List estática). Implemente GET (lista e por id), POST, PUT e DELETE retornando os status HTTP corretos (200, 201, 204, 404). Depois escreva um <b>middleware customizado</b> que loga o método, o caminho e o tempo de cada requisição, e registre-o no lugar certo do pipeline. Por fim, adicione validação ao POST (ex: título obrigatório) retornando 400 com a mensagem de erro.`,
+  quando: `É o framework de fato para back-end .NET — APIs REST, serviços, aplicações web. Praticamente todo emprego .NET corporativo envolve ASP.NET Core. O domínio do pipeline e da DI integrada é fundamental para arquitetar sistemas web corretos e seguros.`
+},
+{
+  id: "dapper",
+  titulo: "Dapper",
+  trilho: "csharp",
+  nivel: 2,
+  teoria: `Dapper é um <b>micro-ORM</b>: uma biblioteca leve que mapeia resultados de queries SQL para objetos C#, sem a camada de abstração pesada de um ORM completo como o EF Core. Você escreve o SQL na mão e o Dapper cuida do tedioso (abrir conexão, executar, ler o reader, popular objetos).
+
+A filosofia é o oposto do EF Core: <b>controle total sobre o SQL</b> e performance próxima do ADO.NET puro, em troca de fazer o mapeamento manualmente e abrir mão de recursos como change tracking e migrations.
+
+Quando o Dapper brilha:
+<b>Performance crítica</b>: é um dos mais rápidos do ecossistema porque tem overhead mínimo.
+<b>Queries complexas</b>: relatórios, agregações, joins elaborados onde o SQL gerado por um ORM ficaria ruim ou ineficiente.
+<b>Leitura intensiva</b>: cenários CQRS onde o lado de leitura usa Dapper e o de escrita usa EF Core.
+
+Conceitos-chave: <b>parâmetros</b> (sempre parametrize — proteção contra SQL injection), <b>Query&lt;T&gt;</b> e <b>Execute</b>, <b>multi-mapping</b> (mapear um JOIN para objetos relacionados), e <b>multiple result sets</b>.`,
+  codigo: `using Dapper;
+using Microsoft.Data.SqlClient;
+
+public record Cliente(int Id, string Nome, string Email);
+
+using var conexao = new SqlConnection(connectionString);
+
+// Query parametrizada — NUNCA interpole strings em SQL!
+var clientes = await conexao.QueryAsync<Cliente>(
+    "SELECT Id, Nome, Email FROM Clientes WHERE Cidade = @cidade",
+    new { cidade = "São Paulo" }   // parâmetro seguro
+);
+
+// Buscar um único registro
+var cliente = await conexao.QuerySingleOrDefaultAsync<Cliente>(
+    "SELECT * FROM Clientes WHERE Id = @id",
+    new { id = 42 }
+);
+
+// Insert/Update/Delete com Execute (retorna linhas afetadas)
+int afetadas = await conexao.ExecuteAsync(
+    "UPDATE Clientes SET Email = @email WHERE Id = @id",
+    new { email = "novo@email.com", id = 42 }
+);
+
+// Multi-mapping: JOIN para objetos relacionados
+var sql = @"SELECT p.*, c.* FROM Pedidos p
+            INNER JOIN Clientes c ON p.ClienteId = c.Id";
+var pedidos = await conexao.QueryAsync<Pedido, Cliente, Pedido>(
+    sql,
+    (pedido, cliente) => { pedido.Cliente = cliente; return pedido; },
+    splitOn: "Id"
+);`,
+  pitfall: `<b>SQL injection</b>: o pecado capital. Interpolar valores direto no SQL (<code>$"... WHERE Nome = '{nome}'"</code>) abre a porta para um atacante. <b>Sempre</b> use parâmetros (<code>@param</code> + objeto anônimo). Outro ponto: o Dapper <b>não gerencia a conexão</b> para você como o EF — esquecer o <code>using</code> na conexão vaza conexões e esgota o pool.`,
+  exercicio: `Suba um banco SQLite local (ou SQL Server em container). Crie uma tabela de produtos e use Dapper para: inserir registros, buscar com filtro parametrizado, atualizar e deletar. Depois crie duas tabelas relacionadas (Pedido e ItemPedido) e use multi-mapping para trazer um pedido com sua lista de itens em uma única query. Compare mentalmente: como seria isso no EF Core, e quando cada um vale mais a pena?`,
+  quando: `Dapper entra em cena quando performance de acesso a dados é prioridade, em queries de relatório complexas, ou no lado de leitura de arquiteturas CQRS. Muitos sistemas usam EF Core para escrita e Dapper para leituras pesadas — saber os dois e quando usar cada um é marca de senioridade.`
+}
+
+];
+// ============================================================
+// CONTEÚDO — PARTE 3 — C# NÍVEL 3 DE PROFUNDIDADE
+// ============================================================
+
+window.CONTEUDO_P3 = [
+
+{
+  id: "delegates",
+  titulo: "C# - Delegates e Eventos",
+  trilho: "csharp",
+  nivel: 3,
+  teoria: `Um <b>delegate</b> é um tipo que representa uma <b>referência a um método</b> — funções como dados de primeira classe. Isso é a base de todo o estilo funcional do C# (LINQ, callbacks, eventos) e de padrões como Strategy e Observer.
+
+A hierarquia conceitual:
+<b>delegate customizado</b>: <code>public delegate int Operacao(int a, int b);</code>
+<b>Func&lt;...&gt;</b>: delegate genérico que retorna valor — <code>Func&lt;int, int, int&gt;</code> (dois ints entram, int sai).
+<b>Action&lt;...&gt;</b>: delegate genérico sem retorno — <code>Action&lt;string&gt;</code>.
+<b>Predicate&lt;T&gt;</b>: <code>Func&lt;T, bool&gt;</code> especializado para filtros.
+
+<b>Multicast</b>: um delegate pode apontar para vários métodos (combinados com <code>+=</code>); ao invocá-lo, todos rodam em sequência.
+
+<b>Eventos</b> são delegates com encapsulamento: a palavra <code>event</code> restringe o acesso de fora para apenas <code>+=</code> e <code>-=</code> (inscrever/desinscrever), impedindo que código externo dispare o evento ou apague todos os inscritos. É a implementação canônica do padrão <b>Observer/Publisher-Subscriber</b> no .NET.`,
+  codigo: `// Delegate como parâmetro = Strategy pattern
+public class Calculadora
+{
+    public int Operar(int a, int b, Func<int,int,int> estrategia)
+        => estrategia(a, b);
+}
+
+var calc = new Calculadora();
+int soma = calc.Operar(3, 4, (x, y) => x + y);     // lambda como estratégia
+int max  = calc.Operar(3, 4, Math.Max);            // referência a método
+
+// EVENTO: padrão Observer encapsulado
+public class Estoque
+{
+    // EventHandler<T> é a convenção do .NET
+    public event EventHandler<ProdutoEsgotadoArgs>? ProdutoEsgotado;
+
+    private int _quantidade = 5;
+
+    public void Vender(int qtd)
+    {
+        _quantidade -= qtd;
+        if (_quantidade <= 0)
+            // dispara o evento de forma segura (?. evita null se ninguém ouve)
+            ProdutoEsgotado?.Invoke(this, new ProdutoEsgotadoArgs("Café"));
+    }
+}
+public class ProdutoEsgotadoArgs : EventArgs
+{
+    public string Produto { get; }
+    public ProdutoEsgotadoArgs(string p) => Produto = p;
+}
+
+// Inscrição (multicast: vários ouvintes)
+var estoque = new Estoque();
+estoque.ProdutoEsgotado += (s, e) => Console.WriteLine($"Repor {e.Produto}!");
+estoque.ProdutoEsgotado += (s, e) => Console.WriteLine($"Avisar gerente");
+estoque.Vender(10); // ambos os ouvintes disparam`,
+  pitfall: `<b>Vazamento de memória por eventos</b>: se um objeto A se inscreve no evento de B (<code>B.Evento += A.Handler</code>) e nunca se desinscreve (<code>-=</code>), B mantém uma referência viva para A — o GC nunca coleta A enquanto B existir. Em apps de longa duração (desktop, serviços), isso acumula objetos zumbis. Sempre desinscreva, ou use weak event patterns.`,
+  exercicio: `Implemente o padrão Observer do zero: uma classe <code>Termometro</code> com um evento <code>TemperaturaAlterada</code>. Crie dois observadores: um que liga o ar-condicionado acima de 25°C e outro que registra um log. Inscreva ambos, simule mudanças de temperatura e veja o multicast em ação. Depois, propositalmente NÃO desinscreva um observador, recrie-o em loop e observe (com um contador) o vazamento acontecendo.`,
+  quando: `Delegates estão por trás de LINQ, callbacks e injeção de comportamento. Eventos são essenciais em UIs (WPF, MAUI, Blazor), sistemas reativos e qualquer arquitetura orientada a eventos. Dominar isso destrava entendimento profundo de como o próprio framework funciona internamente.`
+},
+{
+  id: "lambda",
+  titulo: "C# - Métodos anônimos e lambda expressions",
+  trilho: "csharp",
+  nivel: 3,
+  teoria: `<b>Expressões lambda</b> são funções anônimas concisas: <code>(parâmetros) => corpo</code>. Evoluíram dos "métodos anônimos" (<code>delegate { }</code>, hoje raros) e são onipresentes no C# moderno.
+
+O conceito profundo aqui é <b>closure (fechamento)</b>: uma lambda <b>captura</b> variáveis do escopo onde foi definida, não apenas seus valores, mas as próprias variáveis. O compilador transforma essas variáveis capturadas em campos de uma classe gerada — elas "sobrevivem" ao fim do método. Isso é poderoso e fonte de bugs sutis.
+
+Outra distinção avançada: <b>Func&lt;T&gt;</b> vs <b>Expression&lt;Func&lt;T&gt;&gt;</b>. Uma lambda compilada em <code>Func</code> é código executável. A mesma lambda como <code>Expression</code> é uma <b>árvore de sintaxe</b> — uma representação dos dados da expressão que pode ser analisada e traduzida (é exatamente assim que o EF Core converte <code>Where(x =&gt; x.Idade &gt; 18)</code> em SQL: ele lê a árvore de expressão, não executa a lambda).
+
+Lambdas habilitam o estilo funcional: passar comportamento como argumento, compor operações, e escrever código declarativo.`,
+  codigo: `// Lambda básica e captura de variável (closure)
+int fator = 10;
+Func<int, int> multiplicar = x => x * fator; // captura 'fator'
+Console.WriteLine(multiplicar(5)); // 50
+fator = 100;                       // a closure captura a VARIÁVEL
+Console.WriteLine(multiplicar(5)); // 500 (!) — não 50
+
+// O bug clássico de closure em loops (pré-C#5 era pior; ainda confunde)
+var acoes = new List<Action>();
+for (int i = 0; i < 3; i++)
+{
+    int copia = i;                 // captura uma cópia por iteração
+    acoes.Add(() => Console.WriteLine(copia));
+}
+foreach (var a in acoes) a();      // 0, 1, 2 (com 'copia') — sem ela, daria 3,3,3
+
+// Func vs Expression: a diferença que o EF Core usa
+Func<int, bool> comoCodigo = n => n > 18;          // executável
+Expression<Func<int, bool>> comoArvore = n => n > 18; // DADOS analisáveis
+Console.WriteLine(comoArvore.Body); // "(n > 18)" — pode ser inspecionado/traduzido
+
+// Composição funcional
+Func<int,int> dobrar = x => x * 2;
+Func<int,int> incrementar = x => x + 1;
+Func<int,int> combinado = x => incrementar(dobrar(x));
+Console.WriteLine(combinado(5)); // 11`,
+  pitfall: `<b>Captura de variável em loops</b> e o custo escondido de closures. Quando uma lambda captura variáveis, o compilador <b>aloca um objeto no heap</b> para mantê-las vivas — em loops apertados ou caminhos de alta performance, isso gera pressão de GC invisível. Lambdas que não capturam nada (estáticas) não têm esse custo. Em código crítico, prefira lambdas sem captura ou marque-as <code>static</code> (C# 9+) para garantir que não capturam.`,
+  exercicio: `Escreva uma função <code>Func&lt;int, int&gt; CriarContador()</code> que retorna uma lambda capturando uma variável local <code>count</code>, incrementando-a a cada chamada. Chame a função duas vezes (criando dois contadores) e prove que cada um tem seu próprio estado independente — isso demonstra closures na prática. Depois, escreva a mesma expressão como <code>Func</code> e como <code>Expression</code>, e imprima <code>.Body</code> da Expression para ver a árvore.`,
+  quando: `Lambdas estão em todo código C# moderno: LINQ, configuração de DI, handlers, callbacks. O entendimento de Expression trees é o que destrava compreensão profunda de EF Core, bibliotecas de validação (FluentValidation), e a construção de DSLs e mapeadores.`
+},
+{
+  id: "conteineres",
+  titulo: "Contêineres",
+  trilho: "csharp",
+  nivel: 3,
+  teoria: `Contêineres (Docker e afins) empacotam sua aplicação <b>junto com todas as suas dependências</b> (runtime .NET, bibliotecas, configurações) em uma unidade isolada e portável. "Funciona na minha máquina" deixa de ser desculpa — o contêiner é a sua máquina, replicada identicamente em qualquer lugar.
+
+Diferença de VMs: contêineres compartilham o kernel do SO host (são processos isolados), enquanto VMs virtualizam hardware inteiro. Por isso contêineres são leves, sobem em segundos e cabem milhares num servidor.
+
+Conceitos essenciais:
+<b>Imagem</b>: o template imutável (definido por um <code>Dockerfile</code>). <b>Contêiner</b>: uma instância em execução de uma imagem.
+<b>Camadas (layers)</b>: imagens são construídas em camadas cacheadas — ordenar bem o Dockerfile acelera builds drasticamente.
+<b>Multi-stage build</b>: compilar em uma imagem com SDK pesado e copiar só o resultado para uma imagem runtime enxuta. Essencial em .NET para imagens pequenas.
+<b>Orquestração</b>: Docker Compose (local, multi-contêiner) e Kubernetes (produção, escala) gerenciam ciclo de vida, rede e escalonamento.
+
+Para .NET especificamente: a Microsoft fornece imagens base oficiais (<code>mcr.microsoft.com/dotnet/sdk</code> e <code>/aspnet</code>), e o .NET tem suporte nativo a publicação em contêiner.`,
+  codigo: `# Dockerfile multi-stage para uma API .NET
+# ---- Estágio 1: build (imagem pesada com SDK) ----
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copia só o .csproj primeiro: aproveita cache de camada no restore
+COPY ["MinhaApi.csproj", "./"]
+RUN dotnet restore
+
+COPY . .
+RUN dotnet publish -c Release -o /app/publish
+
+# ---- Estágio 2: runtime (imagem enxuta, sem SDK) ----
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish .   # copia SÓ o resultado do build
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "MinhaApi.dll"]`,
+  pitfall: `<b>Ordem do Dockerfile que destrói o cache</b>: fazer <code>COPY . .</code> antes do <code>dotnet restore</code> faz com que <b>qualquer</b> mudança de código invalide o cache do restore, baixando todos os pacotes de novo a cada build. Copie o <code>.csproj</code> e rode o restore <b>antes</b> de copiar o código. Outro erro: usar a imagem <code>sdk</code> (gigante) em produção em vez da <code>aspnet</code>/<code>runtime</code> — imagem 5x maior, mais lenta para distribuir e com mais superfície de ataque.`,
+  exercicio: `Crie uma Minimal API simples. Escreva um Dockerfile multi-stage para ela, faça o build (<code>docker build</code>) e rode (<code>docker run -p 8080:8080</code>). Acesse a API no navegador. Depois compare o tamanho da imagem final com uma versão single-stage usando a imagem SDK. Por fim, escreva um <code>docker-compose.yml</code> que sobe sua API junto com um banco PostgreSQL e conecta os dois pela rede do Compose.`,
+  quando: `Contêineres são o padrão de deploy moderno — praticamente todo sistema .NET em produção roda em contêiner, seja em Kubernetes, Azure Container Apps, ou ECS. Entender imagens, multi-stage e orquestração é requisito para qualquer papel que toque em deploy e DevOps.`
+},
+{
+  id: "microservicos",
+  titulo: "Arquitetura de Microsserviços",
+  trilho: "csharp",
+  nivel: 3,
+  teoria: `Microsserviços decompõem uma aplicação em <b>serviços pequenos, independentes e focados</b>, cada um com sua própria responsabilidade de negócio, seu próprio banco de dados e seu próprio ciclo de deploy. O oposto do <b>monolito</b> (tudo num único processo/deploy).
+
+Os ganhos: escala independente (escale só o serviço sobrecarregado), deploy independente (times trabalham e lançam sem coordenar tudo), isolamento de falhas e liberdade tecnológica por serviço.
+
+O custo (que muitos subestimam): você troca complexidade de código por <b>complexidade distribuída</b>. Agora você lida com rede não confiável, consistência eventual, transações distribuídas, observabilidade entre serviços e versionamento de contratos.
+
+Padrões fundamentais:
+<b>Comunicação</b>: síncrona (HTTP/gRPC) vs assíncrona (mensageria — RabbitMQ, Kafka). Assíncrona favorece desacoplamento e resiliência.
+<b>Database per service</b>: cada serviço dono dos seus dados; ninguém acessa o banco do outro diretamente.
+<b>Saga</b>: transações distribuídas via sequência de eventos compensáveis (não há commit/rollback global).
+<b>API Gateway</b>: ponto único de entrada que roteia para os serviços.
+<b>Resiliência</b>: retry, circuit breaker, timeout (bibliotecas como Polly).
+
+A decisão mais sênior aqui é frequentemente <b>NÃO usar microsserviços</b> — eles só compensam em escala e complexidade organizacional que justifiquem o overhead.`,
+  codigo: `// Resiliência em chamadas entre serviços com Polly (.NET 8+)
+builder.Services.AddHttpClient("estoque", c =>
+{
+    c.BaseAddress = new Uri("http://servico-estoque");
+})
+.AddStandardResilienceHandler(); // retry + circuit breaker + timeout prontos
+
+// Comunicação assíncrona via mensageria (conceito)
+public record PedidoCriado(Guid PedidoId, decimal Valor);
+
+public class ProcessadorPedido
+{
+    private readonly IMessageBus _bus;
+    public ProcessadorPedido(IMessageBus bus) => _bus = bus;
+
+    public async Task CriarAsync(PedidoDto dto)
+    {
+        // 1) Persiste no SEU banco (database per service)
+        var id = await SalvarPedido(dto);
+
+        // 2) Publica evento — outros serviços reagem de forma desacoplada
+        //    (serviço de estoque, de e-mail, de faturamento ouvem isso)
+        await _bus.PublishAsync(new PedidoCriado(id, dto.Valor));
+        // NÃO chama os outros serviços diretamente — apenas anuncia o fato
+    }
+    Task<Guid> SalvarPedido(PedidoDto d) => Task.FromResult(Guid.NewGuid());
+}
+
+// Circuit breaker em ação: se o serviço de estoque cai, o circuito "abre"
+// e falha rápido por um tempo, em vez de empilhar requisições travadas.`,
+  pitfall: `O <b>"monolito distribuído"</b>: criar microsserviços que são tão acoplados que precisam ser deployados juntos e quebram em cadeia — você herdou todos os custos da arquitetura distribuída sem nenhum dos benefícios. Causas comuns: serviços compartilhando o mesmo banco, comunicação síncrona em cadeia (A chama B que chama C), e fronteiras de serviço mal definidas. Defina fronteiras pelo <b>domínio de negócio (bounded contexts do DDD)</b>, não por camadas técnicas.`,
+  exercicio: `Projete (no papel/diagrama, depois em código) um sistema de e-commerce dividido em 3 serviços: Pedidos, Estoque e Notificação. Defina o banco de cada um. Implemente a comunicação assíncrona: quando Pedidos publica <code>PedidoCriado</code>, Estoque reserva itens e Notificação envia e-mail — sem que Pedidos conheça os outros dois. Use uma fila em memória ou RabbitMQ em container. Depois adicione um cenário de falha (Estoque indisponível) e implemente uma saga de compensação.`,
+  quando: `Microsserviços importam em sistemas grandes, com muitos times e necessidade de escala e deploy independentes. O conhecimento mais valioso é o discernimento: saber quando o monolito (ou monolito modular) é a escolha certa e quando a complexidade distribuída se paga. Essa decisão arquitetural é território de tech lead/arquiteto.`
+},
+{
+  id: "reflection",
+  titulo: "Reflection e Atributos",
+  trilho: "csharp",
+  nivel: 3,
+  teoria: `<b>Reflection</b> é a capacidade de um programa <b>inspecionar e manipular sua própria estrutura em tempo de execução</b>: descobrir tipos, métodos, propriedades e atributos de objetos dinamicamente, criar instâncias e invocar métodos sem conhecer os tipos em tempo de compilação. É possível porque a CLR mantém metadata completa de todos os tipos.
+
+<b>Atributos</b> são metadados declarativos que você anexa a código (<code>[Obsolete]</code>, <code>[JsonPropertyName]</code>, <code>[Required]</code>). Por si só, um atributo não faz nada — é apenas informação. O poder vem quando algum código <b>lê esses atributos via Reflection</b> e age sobre eles. É exatamente assim que funcionam: validação (Data Annotations), serialização, mapeamento ORM, roteamento de ASP.NET, frameworks de teste e DI.
+
+Por que é Nível 3: Reflection é o mecanismo por trás de quase toda "mágica" dos frameworks. Entendê-la desmistifica como o .NET realmente funciona e habilita você a construir suas próprias abstrações genéricas.
+
+O contrapeso: Reflection é <b>lenta</b> (contorna otimizações do JIT) e <b>frágil</b> (quebra type safety, erros só em runtime). Use com parcimônia e, em caminhos quentes, cacheie os resultados ou prefira <b>source generators</b> (a alternativa moderna que gera código em tempo de compilação).`,
+  codigo: `using System.Reflection;
+
+// Atributo customizado: metadado declarativo
+[AttributeUsage(AttributeTargets.Property)]
+public class ColunaAttribute : Attribute
+{
+    public string Nome { get; }
+    public ColunaAttribute(string nome) => Nome = nome;
+}
+
+public class Usuario
+{
+    [Coluna("user_name")] public string Nome { get; set; } = "";
+    [Coluna("user_age")]  public int Idade { get; set; }
+    public string Ignorado { get; set; } = ""; // sem atributo
+}
+
+// Reflection lendo os atributos: a "mágica" de um mini-ORM
+static Dictionary<string, object?> MapearParaColunas(object obj)
+{
+    var resultado = new Dictionary<string, object?>();
+    foreach (PropertyInfo prop in obj.GetType().GetProperties())
+    {
+        var attr = prop.GetCustomAttribute<ColunaAttribute>();
+        if (attr is not null) // só propriedades marcadas
+            resultado[attr.Nome] = prop.GetValue(obj);
+    }
+    return resultado;
+}
+
+var u = new Usuario { Nome = "Ana", Idade = 30 };
+var colunas = MapearParaColunas(u);
+// { "user_name": "Ana", "user_age": 30 } — Ignorado ficou de fora
+
+// Criar instância e invocar método dinamicamente
+Type tipo = typeof(Usuario);
+object? instancia = Activator.CreateInstance(tipo);
+PropertyInfo? p = tipo.GetProperty("Nome");
+p?.SetValue(instancia, "Bia");`,
+  pitfall: `<b>Performance</b>: Reflection é ordens de magnitude mais lenta que acesso direto. Usá-la em um caminho executado milhões de vezes (ex: dentro de um loop de serialização) destrói a performance. Soluções: cachear os <code>PropertyInfo</code>/<code>MethodInfo</code> uma vez, usar <code>Delegate</code> compilados de Expression trees, ou migrar para <b>source generators</b>. Outro risco: Reflection quebra com <b>AOT/trimming</b> — o compilador pode remover tipos que só são referenciados via reflection, causando falhas em runtime.`,
+  exercicio: `Construa um mini-validador genérico: crie um atributo <code>[Obrigatorio]</code> e um método <code>Validar(object obj)</code> que, via Reflection, percorre todas as propriedades marcadas e retorna erros para as que estão nulas/vazias. Teste com uma classe de exemplo. Depois meça (com Stopwatch, muitas iterações) a diferença entre acessar uma propriedade via Reflection vs diretamente — o número vai te convencer a cachear.`,
+  quando: `Você raramente escreve Reflection no dia a dia, mas ela está sob TODO framework que você usa. Dominá-la é necessário para: construir bibliotecas e abstrações reutilizáveis, entender e debugar comportamento de frameworks, criar ferramentas de metaprogramação, e tomar decisões informadas sobre AOT/performance. É conhecimento de quem constrói as ferramentas, não só de quem as usa.`
+},
+{
+  id: "maui",
+  titulo: "MAUI",
+  trilho: "csharp",
+  nivel: 3,
+  teoria: `.NET MAUI (Multi-platform App UI) é o framework para criar aplicações <b>nativas multiplataforma</b> com uma única base de código C#/XAML — Android, iOS, macOS e Windows. É a evolução do Xamarin.Forms.
+
+A proposta: você escreve a UI e a lógica uma vez, e o MAUI compila para aplicativos verdadeiramente nativos em cada plataforma (não é webview — usa os controles nativos de cada SO). Uma abstração de UI única mapeia para <code>UIButton</code> no iOS, <code>Button</code> do Android, etc.
+
+Conceitos centrais:
+<b>XAML</b>: linguagem declarativa de marcação para descrever a UI (ou você pode fazer em C# puro).
+<b>MVVM (Model-View-ViewModel)</b>: o padrão arquitetural canônico. A View (XAML) faz <b>data binding</b> com uma ViewModel (lógica de apresentação, sem referência à UI), que opera sobre o Model (dados/domínio). Isso separa UI de lógica e habilita testabilidade.
+<b>Data Binding</b>: conecta propriedades da UI a propriedades da ViewModel; mudanças em uma refletem na outra (via <code>INotifyPropertyChanged</code>).
+<b>Handlers</b>: a camada que mapeia controles abstratos do MAUI para controles nativos — customizável.
+<b>Acesso a APIs nativas</b>: GPS, câmera, sensores, via APIs unificadas (<code>Microsoft.Maui.Essentials</code>).
+
+O <b>MVVM Community Toolkit</b> reduz boilerplate drasticamente com source generators (<code>[ObservableProperty]</code>, <code>[RelayCommand]</code>).`,
+  codigo: `// ViewModel com MVVM Community Toolkit (source generators)
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+public partial class ContadorViewModel : ObservableObject
+{
+    // [ObservableProperty] gera a propriedade + notificação automaticamente
+    [ObservableProperty]
+    private int _contagem;
+
+    [ObservableProperty]
+    private string _mensagem = "Clique para começar";
+
+    // [RelayCommand] gera um ICommand 'IncrementarCommand'
+    [RelayCommand]
+    private void Incrementar()
+    {
+        Contagem++;
+        Mensagem = $"Você clicou {Contagem} vez(es)";
+    }
+}`,
+  codigo2: `<!-- View em XAML faz binding com a ViewModel -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             x:Class="App.MainPage">
+    <VerticalStackLayout Spacing="20" Padding="30">
+
+        <!-- Binding: texto vem da ViewModel, atualiza sozinho -->
+        <Label Text="{Binding Mensagem}" FontSize="20" />
+
+        <!-- Command: clique dispara o método da ViewModel -->
+        <Button Text="Incrementar"
+                Command="{Binding IncrementarCommand}" />
+
+    </VerticalStackLayout>
+</ContentPage>`,
+  pitfall: `Colocar <b>lógica de negócio no code-behind</b> da View (o arquivo .xaml.cs) em vez da ViewModel. Isso quebra o MVVM, torna a lógica impossível de testar (acoplada à UI) e mistura responsabilidades. A View deve ser "burra": só layout e binding. Outro erro comum: esquecer de implementar <code>INotifyPropertyChanged</code> (ou não usar <code>[ObservableProperty]</code>) — a UI simplesmente não atualiza quando a propriedade muda, e não há erro, só o silêncio confuso de uma tela que não reage.`,
+  exercicio: `Crie um app MAUI simples de lista de tarefas. Defina uma <code>TarefaViewModel</code> usando o MVVM Community Toolkit com uma <code>ObservableCollection&lt;Tarefa&gt;</code>, um comando para adicionar e um para remover. Faça o binding na View em XAML. Garanta que adicionar/remover atualize a UI sem nenhuma linha de código no code-behind. Depois acesse uma API nativa via Essentials (ex: pegar a geolocalização ou tirar uma foto) e exiba o resultado.`,
+  quando: `MAUI entra quando você precisa de apps móveis/desktop nativos reaproveitando seu conhecimento C# e o ecossistema .NET, sem aprender Swift/Kotlin separados. O domínio de MVVM e data binding transfere também para WPF e Blazor. É a porta de entrada do .NET para o desenvolvimento client-side multiplataforma.`
+}
+
+];
+// ============================================================
+// CONTEÚDO — PARTE 4 — INFRAESTRUTURA + BOAS PRÁTICAS
+// (trilhos laterais da carreira em T)
+// ============================================================
+
+window.CONTEUDO_P4 = [
+
+// ---------------- INFRAESTRUTURA ----------------
+{
+  id: "git",
+  titulo: "Git e GitHub - Fundamentos",
+  trilho: "infra",
+  nivel: 0,
+  teoria: `Git é um sistema de <b>controle de versão distribuído</b>: cada clone do repositório contém o histórico completo. Ele rastreia mudanças no código ao longo do tempo, permite trabalho paralelo e desfazer/recuperar qualquer estado anterior. GitHub (ou GitLab/Bitbucket) é a plataforma que hospeda repositórios remotos e adiciona colaboração (pull requests, issues, CI/CD).
+
+O modelo mental correto: Git trabalha com <b>snapshots</b>, não diffs. Cada commit é uma fotografia do projeto inteiro, identificada por um hash. As três áreas: <b>working directory</b> (seus arquivos), <b>staging area</b> (o que vai no próximo commit, via <code>git add</code>) e o <b>repositório</b> (commits confirmados).
+
+<b>Branches</b> são ponteiros leves para commits — criar uma branch é instantâneo. O fluxo profissional usa branches por feature, merge ou rebase para integrar, e pull requests para revisão de código.
+
+Conceitos que separam o iniciante: <b>merge vs rebase</b> (merge preserva o histórico real com um commit de junção; rebase reescreve a história para uma linha limpa), resolução de <b>conflitos</b>, e o uso de <code>git log</code>/<code>git reflog</code> para investigar e recuperar.`,
+  codigo: `# Fluxo de trabalho diário
+git checkout -b feature/login        # cria e entra numa branch
+# ... edita arquivos ...
+git add .                            # stage das mudanças
+git commit -m "Adiciona tela de login"
+git push -u origin feature/login     # envia para o remoto
+
+# Manter sua branch atualizada com a principal
+git checkout main
+git pull                             # baixa novidades
+git checkout feature/login
+git rebase main                      # reaplica seus commits sobre a main atual
+
+# Investigar e desfazer (sem perder trabalho)
+git log --oneline --graph            # histórico visual
+git reflog                           # TODO movimento de HEAD — salva-vidas
+git restore arquivo.cs               # descarta mudanças não commitadas
+git revert <hash>                    # desfaz um commit criando outro (seguro)
+
+# Stash: guardar trabalho incompleto temporariamente
+git stash                            # guarda mudanças
+git stash pop                        # recupera`,
+  pitfall: `Usar <code>git push --force</code> em uma branch <b>compartilhada</b> reescreve o histórico que outros já baixaram — apaga o trabalho dos colegas e gera caos. Se precisar reescrever história em branch compartilhada, use <code>--force-with-lease</code> (que falha se alguém mais empurrou algo) e combine com o time. Outro: commitar arquivos sensíveis (<code>.env</code>, chaves) — uma vez no histórico, removê-los exige reescrever a história inteira. Use <code>.gitignore</code> desde o início.`,
+  exercicio: `Crie um repositório local. Faça commits em uma branch <code>main</code>, crie uma branch <code>feature</code>, faça commits divergentes nas duas e provoque um <b>conflito</b> de propósito editando a mesma linha. Resolva o conflito manualmente, primeiro com <code>merge</code> e depois (em outro experimento) com <code>rebase</code> — observe a diferença no <code>git log --graph</code>. Por fim, "perca" um commit com <code>git reset --hard</code> e recupere-o usando <code>git reflog</code>.`,
+  quando: `Diariamente, em todo projeto. O domínio de branches, rebase e resolução de conflitos é o que torna a colaboração em time fluida. Saber usar <code>reflog</code> e <code>revert</code> com segurança é o que te tira de situações de "achei que perdi tudo".`
+},
+{
+  id: "http",
+  titulo: "HTTP - Fundamentos",
+  trilho: "infra",
+  nivel: 0,
+  teoria: `HTTP é o protocolo de comunicação da web — a base de toda API REST que você vai construir e consumir. É um protocolo <b>cliente-servidor</b>, <b>stateless</b> (cada requisição é independente, sem memória da anterior) e baseado em <b>requisição-resposta</b>.
+
+Anatomia de uma requisição: <b>método</b> (verbo), <b>URL</b>, <b>headers</b> (metadados) e <b>body</b> (dados). A resposta tem <b>status code</b>, headers e body.
+
+<b>Métodos (verbos)</b> e sua semântica: <code>GET</code> (ler, sem efeitos colaterais, idempotente), <code>POST</code> (criar), <code>PUT</code> (substituir, idempotente), <code>PATCH</code> (atualização parcial), <code>DELETE</code> (remover, idempotente). Respeitar essa semântica é a base do design REST.
+
+<b>Status codes</b> em famílias: <b>2xx</b> sucesso (200 OK, 201 Created, 204 No Content), <b>3xx</b> redirecionamento, <b>4xx</b> erro do cliente (400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict), <b>5xx</b> erro do servidor (500, 503). Retornar o código certo é parte de uma API bem feita.
+
+Conceitos avançados: <b>idempotência</b> (repetir a mesma chamada não muda o resultado — crucial para retries seguros), <b>headers</b> importantes (Content-Type, Authorization, Cache-Control), <b>CORS</b>, e a diferença entre autenticação (quem é você) e autorização (o que você pode fazer).`,
+  codigo: `// Consumindo HTTP no .NET com HttpClient
+var http = new HttpClient { BaseAddress = new Uri("https://api.exemplo.com") };
+
+// GET com header de autorização
+http.DefaultRequestHeaders.Authorization =
+    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+HttpResponseMessage resp = await http.GetAsync("/pedidos/42");
+
+// SEMPRE verifique o status antes de confiar no body
+if (resp.IsSuccessStatusCode) // 2xx
+{
+    var pedido = await resp.Content.ReadFromJsonAsync<Pedido>();
+}
+else if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) // 404
+{
+    Console.WriteLine("Pedido não existe");
+}
+
+// POST enviando JSON
+var novo = new { Cliente = "Ana", Valor = 150m };
+HttpResponseMessage criacao = await http.PostAsJsonAsync("/pedidos", novo);
+// Espera-se 201 Created com header Location apontando para o novo recurso
+string? local = criacao.Headers.Location?.ToString();
+
+// Idempotência: um GET ou DELETE pode ser repetido com segurança;
+// um POST não — repetir cria recursos duplicados.`,
+  pitfall: `Usar o verbo errado quebra a semântica e a previsibilidade da API: fazer um <code>GET</code> que <b>altera dados</b> é um anti-padrão grave (crawlers, caches e retries vão disparar efeitos colaterais sem querer). E ignorar o status code — só ler o body sem checar <code>IsSuccessStatusCode</code> — faz você processar uma página de erro 500 como se fossem dados válidos. No .NET, instanciar um <code>new HttpClient()</code> a cada requisição também esgota sockets; use <code>IHttpClientFactory</code>.`,
+  exercicio: `Use uma API pública gratuita (ex: JSONPlaceholder ou a PokéAPI). Com <code>HttpClient</code>, faça: um GET de um recurso e desserialize o JSON, um POST simulado, e trate explicitamente os casos 404 e 500. Inspecione os headers da resposta. Depois, no DevTools do navegador (aba Network) ou no Postman, observe requisições reais de um site: veja os métodos, status codes e headers de verdade trafegando.`,
+  quando: `Fundamental para construir e consumir qualquer API REST — o pão com manteiga do desenvolvimento back-end. Entender idempotência e status codes corretamente é o que distingue uma API amadora de uma profissional e resiliente.`
+},
+{
+  id: "json-infra",
+  titulo: "JSON",
+  trilho: "infra",
+  nivel: 0,
+  teoria: `JSON (JavaScript Object Notation) é o formato <b>universal de troca de dados</b> da web. Texto legível, leve, independente de linguagem — virou o padrão de fato para APIs REST, configuração e armazenamento de documentos.
+
+A estrutura é minimalista e composta de apenas: <b>objetos</b> (<code>{ }</code> — pares chave-valor), <b>arrays</b> (<code>[ ]</code> — listas ordenadas), <b>strings</b> (entre aspas duplas), <b>números</b>, <b>booleanos</b> (<code>true</code>/<code>false</code>) e <b>null</b>. A simplicidade é a força: qualquer estrutura de dados se expressa com esses blocos.
+
+Pontos que importam na prática:
+<b>Tipagem fraca</b>: JSON não distingue int de float, e não tem tipo nativo de data (datas viram strings, geralmente ISO 8601). Isso exige convenções e cuidado na (de)serialização.
+<b>Schema</b>: JSON em si não tem schema, mas <b>JSON Schema</b> permite validar a estrutura de documentos — essencial em contratos de API.
+<b>Convenções de nomenclatura</b>: APIs costumam usar <code>camelCase</code> ou <code>snake_case</code>; alinhar isso entre cliente e servidor evita campos nulos silenciosos.
+
+No .NET, JSON conecta-se diretamente ao tópico de Serialização (<code>System.Text.Json</code>).`,
+  codigo: `// Exemplo de documento JSON típico de uma API
+/*
+{
+  "id": 42,
+  "cliente": {
+    "nome": "Ana Silva",
+    "email": "ana@email.com",
+    "ativo": true
+  },
+  "itens": [
+    { "produto": "Café", "quantidade": 2, "preco": 25.90 },
+    { "produto": "Filtro", "quantidade": 1, "preco": 8.50 }
+  ],
+  "criadoEm": "2026-06-17T14:30:00Z",
+  "observacao": null
+}
+*/
+
+// Mapeamento para C# (System.Text.Json)
+public record ItemPedido(string Produto, int Quantidade, decimal Preco);
+public record Cliente(string Nome, string Email, bool Ativo);
+public record Pedido(
+    int Id,
+    Cliente Cliente,
+    List<ItemPedido> Itens,
+    DateTime CriadoEm,
+    string? Observacao   // null no JSON vira null aqui
+);
+
+using System.Text.Json;
+var options = new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true,   // tolera camelCase vs PascalCase
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+Pedido? pedido = JsonSerializer.Deserialize<Pedido>(jsonString, options);`,
+  pitfall: `JSON inválido por detalhes bobos: vírgula sobrando após o último elemento (<code>[1, 2, 3,]</code>) é inválido em JSON estrito, assim como aspas simples em vez de duplas e comentários (não existem em JSON puro — embora alguns parsers tolerem). Outro problema clássico: datas. Como JSON não tem tipo de data, formatos inconsistentes (timestamp Unix vs ISO vs formato local) entre serviços causam bugs de fuso e parsing — padronize em <b>ISO 8601 UTC</b>.`,
+  exercicio: `Pegue uma resposta JSON real de uma API pública e modele as classes/records C# correspondentes. Desserialize-a com <code>System.Text.Json</code>, lidando com aninhamento (objetos dentro de objetos, arrays). Provoque erros de propósito: um JSON malformado (vírgula extra) e um com nomes de campo em case diferente, e veja o que acontece. Depois valide um documento contra um JSON Schema simples usando uma ferramenta online.`,
+  quando: `Onipresente: toda API que você consome ou expõe fala JSON, toda configuração moderna usa JSON, bancos de documentos armazenam JSON. É um pré-requisito invisível de praticamente tudo no desenvolvimento web moderno.`
+},
+{
+  id: "cli",
+  titulo: "Linha de comando - Fundamentos",
+  trilho: "infra",
+  nivel: 0,
+  teoria: `A linha de comando (terminal/shell) é a interface mais direta e poderosa com o sistema operacional. Para um desenvolvedor, fluência no terminal não é opcional — é onde rodam builds, deploys, Git, Docker, .NET CLI e scripts de automação.
+
+Conceitos fundamentais:
+<b>Navegação e arquivos</b>: <code>cd</code>, <code>ls</code>/<code>dir</code>, <code>pwd</code>, <code>mkdir</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>. Caminhos absolutos vs relativos.
+<b>Pipes e redirecionamento</b>: o conceito mais poderoso. <code>|</code> conecta a saída de um comando à entrada de outro; <code>&gt;</code> redireciona saída para arquivo; <code>&lt;</code> lê de arquivo. Isso permite compor ferramentas pequenas em pipelines poderosos (a filosofia Unix).
+<b>Variáveis de ambiente</b>: <code>PATH</code>, e variáveis customizadas que configuram aplicações (essencial para containers e .NET — connection strings, ambientes).
+<b>Permissões e processos</b>: executar, encadear comandos (<code>&&</code>, <code>||</code>), processos em background.
+<b>.NET CLI</b>: <code>dotnet new</code>, <code>dotnet build</code>, <code>dotnet run</code>, <code>dotnet test</code>, <code>dotnet publish</code> — todo o ciclo de vida do projeto pela linha de comando.
+
+Saber automatizar tarefas repetitivas com scripts shell economiza horas e elimina erro humano.`,
+  codigo: `# Navegação e manipulação
+pwd                          # onde estou
+cd projetos/api && ls -la    # entra e lista (-la = detalhado, ocultos)
+mkdir -p logs/2026/junho     # cria árvore de pastas de uma vez
+
+# Pipes: compor ferramentas (a filosofia Unix)
+cat vendas.csv | grep "SP" | wc -l        # conta linhas com "SP"
+ls -la | grep ".cs" | sort                # lista, filtra .cs, ordena
+dotnet test | tee resultado.log           # roda e salva a saída
+
+# Redirecionamento
+dotnet build > build.log 2>&1   # saída e ERROS para o arquivo
+echo "config" >> appsettings.txt # >> acrescenta (> sobrescreve)
+
+# Variáveis de ambiente
+export ASPNETCORE_ENVIRONMENT=Development   # Linux/Mac
+echo $PATH                                  # mostra o PATH
+ASPNETCORE_ENVIRONMENT=Production dotnet run # só para este comando
+
+# Encadeamento condicional
+dotnet build && dotnet run     # só roda se o build PASSAR (&&)
+dotnet test || echo "FALHOU"   # echo só se o teste falhar (||)
+
+# .NET CLI: ciclo completo
+dotnet new webapi -n MinhaApi
+cd MinhaApi
+dotnet add package Serilog
+dotnet run`,
+  pitfall: `<code>rm -rf</code> é irreversível e perigoso — não há lixeira. Um <code>rm -rf /</code> ou um caminho errado com variável vazia (<code>rm -rf $PASTA/</code> onde <code>$PASTA</code> não foi definida vira <code>rm -rf /</code>) pode apagar o sistema. Sempre confira o caminho antes. Outro tropeço comum: confundir <code>&gt;</code> (sobrescreve, destrói o conteúdo anterior) com <code>&gt;&gt;</code> (acrescenta). E esquecer que variáveis de ambiente exportadas só valem na sessão atual do terminal.`,
+  exercicio: `Sem usar o explorador de arquivos, faça tudo pelo terminal: crie uma estrutura de pastas para um projeto, crie um projeto .NET com <code>dotnet new</code>, adicione um pacote, faça o build e rode. Depois pratique pipes: pegue um arquivo de texto grande (ou a saída de <code>dotnet --info</code>) e use <code>grep</code>, <code>sort</code>, <code>wc</code> e <code>|</code> para extrair informações específicas. Escreva um pequeno script shell que automatiza build + test + publish em sequência.`,
+  quando: `Diariamente e cada vez mais conforme você sobe de nível. Builds, CI/CD, Docker, Git, deploys e automação vivem no terminal. Quanto mais sênior, mais você automatiza com scripts — e isso começa na fluência da linha de comando.`
+},
+{
+  id: "cloud",
+  titulo: "Cloud - Fundamentos",
+  trilho: "infra",
+  nivel: 0,
+  teoria: `Computação em nuvem é o fornecimento de recursos de computação (servidores, armazenamento, banco de dados, rede) <b>sob demanda pela internet</b>, pagando pelo uso. Em vez de comprar e manter servidores físicos, você aluga capacidade dos provedores (Azure — o mais relevante para .NET —, AWS, Google Cloud).
+
+Os <b>modelos de serviço</b> definem o quanto você gerencia:
+<b>IaaS</b> (Infraestrutura): você aluga VMs e gerencia o SO para cima (ex: Azure VMs).
+<b>PaaS</b> (Plataforma): você só sobe sua aplicação, o provedor gerencia o resto (ex: Azure App Service, Azure Container Apps). Sweet spot para muitas apps .NET.
+<b>SaaS</b> (Software): software pronto (ex: Microsoft 365).
+<b>Serverless / FaaS</b>: você sobe funções e paga só pela execução (ex: Azure Functions); escala automática até zero.
+
+Conceitos transversais essenciais:
+<b>Escalabilidade</b>: vertical (máquina maior) vs horizontal (mais máquinas). A nuvem favorece horizontal e <b>auto-scaling</b>.
+<b>Alta disponibilidade e regiões</b>: distribuir em zonas/regiões para resiliência.
+<b>Modelo de responsabilidade compartilhada</b>: segurança é dividida entre você e o provedor.
+<b>Serviços gerenciados</b>: bancos (Azure SQL), filas, cache, storage — você usa sem administrar a infraestrutura.
+
+Para .NET, o Azure tem integração de primeira classe, mas os conceitos são portáveis entre provedores.`,
+  codigo: `# Exemplo conceitual: publicar uma API .NET no Azure (Azure CLI)
+
+# Login
+az login
+
+# Criar grupo de recursos (organização lógica)
+az group create --name rg-minha-api --location brazilsouth
+
+# Criar um plano e um App Service (PaaS — você não gerencia o servidor)
+az appservice plan create --name plano-api \\
+    --resource-group rg-minha-api --sku B1 --is-linux
+
+az webapp create --name minha-api-unica \\
+    --resource-group rg-minha-api --plan plano-api \\
+    --runtime "DOTNETCORE:8.0"
+
+# Publicar a aplicação
+dotnet publish -c Release
+az webapp deploy --resource-group rg-minha-api \\
+    --name minha-api-unica --src-path ./publish.zip
+
+# Configurar variáveis de ambiente (connection strings, etc.)
+az webapp config appsettings set --name minha-api-unica \\
+    --resource-group rg-minha-api \\
+    --settings "ASPNETCORE_ENVIRONMENT=Production"`,
+  pitfall: `<b>Custos descontrolados</b>: a nuvem cobra por uso, e recursos esquecidos ligados (uma VM grande, um banco premium) geram faturas surpresa. Sempre configure alertas de orçamento, desligue ambientes de teste e prefira serviços que escalam a zero quando ociosos. Outro erro grave: colocar <b>segredos no código</b> (connection strings, chaves de API) em vez de usar serviços de cofre (Azure Key Vault) e variáveis de ambiente — vaza credenciais e é uma falha de segurança séria.`,
+  exercicio: `Crie uma conta gratuita no Azure (tem tier free). Publique uma Minimal API .NET simples em um App Service usando o portal ou a Azure CLI, e acesse-a pela URL pública. Configure uma variável de ambiente pelo portal e leia-a na sua aplicação. Explore o painel de custos para entender o modelo de cobrança. Depois experimente uma Azure Function (serverless) e compare a experiência com o App Service.`,
+  quando: `Praticamente todo sistema moderno roda na nuvem. Entender os modelos de serviço, escalabilidade e custos é essencial para arquitetar, fazer deploy e operar aplicações. Conhecimento de cloud (especialmente Azure no mundo .NET) é cada vez mais um requisito direto em vagas de pleno e sênior.`
+},
+{
+  id: "sql",
+  titulo: "SQL - Fundamentos",
+  trilho: "infra",
+  nivel: 0,
+  teoria: `SQL (Structured Query Language) é a linguagem para interagir com bancos de dados <b>relacionais</b> (SQL Server, PostgreSQL, MySQL). Dados ficam em <b>tabelas</b> (linhas e colunas) com relacionamentos definidos por chaves. É uma habilidade fundamental e duradoura — bancos relacionais dominam há décadas e não vão sair tão cedo.
+
+Categorias de comandos:
+<b>DQL (consulta)</b>: <code>SELECT</code> — o coração. Com <code>WHERE</code> (filtro), <code>ORDER BY</code> (ordenação), <code>GROUP BY</code> + agregações (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>), e <code>JOIN</code> (combinar tabelas).
+<b>DML (manipulação)</b>: <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>.
+<b>DDL (definição)</b>: <code>CREATE TABLE</code>, <code>ALTER</code>, <code>DROP</code>.
+
+Conceitos que definem competência real:
+<b>JOINs</b>: INNER (só correspondências), LEFT (tudo da esquerda + correspondências), etc. Entender JOINs é a divisa de águas entre quem sabe SQL e quem não sabe.
+<b>Índices</b>: estruturas que aceleram buscas drasticamente (de varredura completa para busca quase instantânea), ao custo de espaço e escrita mais lenta. Saber quando criar um índice é crucial para performance.
+<b>Normalização</b>: organizar tabelas para evitar redundância e anomalias.
+<b>Transações</b>: <code>BEGIN/COMMIT/ROLLBACK</code> com garantias ACID — fundamental para consistência.
+<b>Plano de execução</b>: como o banco realmente executa sua query — a ferramenta para diagnosticar lentidão.`,
+  codigo: `-- Consulta com JOIN, filtro, agrupamento e ordenação
+SELECT
+    c.Nome AS Cliente,
+    COUNT(p.Id) AS TotalPedidos,
+    SUM(p.Valor) AS ValorTotal
+FROM Clientes c
+INNER JOIN Pedidos p ON p.ClienteId = c.Id   -- combina as tabelas
+WHERE p.CriadoEm >= '2026-01-01'             -- filtro
+GROUP BY c.Nome                               -- agrupa por cliente
+HAVING SUM(p.Valor) > 1000                    -- filtra GRUPOS (não linhas)
+ORDER BY ValorTotal DESC;                     -- ordena
+
+-- LEFT JOIN: traz clientes mesmo SEM pedidos
+SELECT c.Nome, COUNT(p.Id) AS Pedidos
+FROM Clientes c
+LEFT JOIN Pedidos p ON p.ClienteId = c.Id
+GROUP BY c.Nome;   -- clientes sem pedidos aparecem com 0
+
+-- Índice: acelera buscas por essa coluna
+CREATE INDEX IX_Pedidos_ClienteId ON Pedidos(ClienteId);
+
+-- Transação: tudo ou nada (atomicidade)
+BEGIN TRANSACTION;
+    UPDATE Contas SET Saldo = Saldo - 100 WHERE Id = 1;
+    UPDATE Contas SET Saldo = Saldo + 100 WHERE Id = 2;
+COMMIT;  -- se algo falhar antes, ROLLBACK desfaz tudo`,
+  pitfall: `<b>N+1 e JOINs mal compreendidos</b>: um <code>INNER JOIN</code> quando você precisava de <code>LEFT JOIN</code> silenciosamente <b>some</b> com registros que não têm correspondência (clientes sem pedidos desaparecem do relatório). E o assassino de performance: consultas sem índice em tabelas grandes forçam <b>full table scan</b> — rápido com 100 linhas, fatal com 10 milhões. Mas cuidado: índices demais degradam INSERTs/UPDATEs. Sempre olhe o <b>plano de execução</b> para queries lentas em vez de adivinhar.`,
+  exercicio: `Crie um banco (SQLite ou SQL Server) com tabelas Clientes, Pedidos e Produtos relacionadas. Popule com dados. Escreva queries para: total de vendas por cliente, produtos mais vendidos, clientes que nunca compraram (LEFT JOIN + IS NULL), e vendas por mês. Depois crie uma query intencionalmente lenta numa tabela grande, observe o plano de execução, adicione um índice e veja a melhora. Por fim, escreva uma transferência bancária dentro de uma transação e teste o rollback.`,
+  quando: `SQL é uma das habilidades mais duradouras e demandadas em desenvolvimento. Conecta-se diretamente a EF Core e Dapper no .NET. Otimização de queries, índices e leitura de planos de execução são competências que distinguem desenvolvedores plenos/sêniores e resolvem os gargalos de performance mais comuns em produção.`
+},
+
+// ---------------- BOAS PRÁTICAS ----------------
+{
+  id: "solid",
+  titulo: "SOLID",
+  trilho: "boas",
+  nivel: 0,
+  teoria: `SOLID são cinco princípios de design orientado a objetos que, juntos, produzem código <b>flexível, manutenível e testável</b>. Não são regras rígidas, mas heurísticas para gerenciar dependências e responsabilidades.
+
+<b>S — Single Responsibility</b>: uma classe deve ter um único motivo para mudar. Se uma classe faz validação, persistência E envio de e-mail, três razões diferentes podem forçá-la a mudar — separe.
+
+<b>O — Open/Closed</b>: aberto para extensão, fechado para modificação. Você deve poder adicionar comportamento novo sem alterar código existente (geralmente via abstrações/polimorfismo). Evita quebrar o que já funciona.
+
+<b>L — Liskov Substitution</b>: subtipos devem ser substituíveis por seus tipos base sem quebrar o comportamento. Se <code>Quadrado</code> herda de <code>Retangulo</code> mas viola expectativas (mudar a largura muda a altura), você violou Liskov.
+
+<b>I — Interface Segregation</b>: muitas interfaces específicas são melhores que uma genérica e gorda. Clientes não devem ser forçados a depender de métodos que não usam.
+
+<b>D — Dependency Inversion</b>: dependa de abstrações, não de implementações concretas. Módulos de alto nível não devem depender de módulos de baixo nível diretamente. É a base teórica da Injeção de Dependências.
+
+O valor de SOLID é prático: ele orienta como dividir responsabilidades e desenhar dependências para que o sistema mude com facilidade.`,
+  codigo: `// VIOLAÇÃO de SRP + DIP: classe faz tudo e depende de concreto
+public class ProcessadorPedidoRuim
+{
+    public void Processar(Pedido p)
+    {
+        // valida, salva no banco E envia email — 3 responsabilidades
+        if (p.Valor <= 0) throw new Exception();
+        new SqlServerRepo().Salvar(p);        // depende de CONCRETO
+        new SmtpEmail().Enviar(p.Cliente);    // depende de CONCRETO
+    }
+}
+
+// APLICANDO SOLID
+public interface IRepositorioPedido { Task SalvarAsync(Pedido p); }   // ISP/DIP
+public interface INotificador { Task NotificarAsync(string dest); }   // ISP/DIP
+public interface IValidador<T> { void Validar(T item); }              // SRP
+
+public class ProcessadorPedido   // uma responsabilidade: orquestrar
+{
+    private readonly IRepositorioPedido _repo;
+    private readonly INotificador _notif;
+    private readonly IValidador<Pedido> _validador;
+
+    // depende de ABSTRAÇÕES (DIP) — injetadas
+    public ProcessadorPedido(IRepositorioPedido repo, INotificador notif,
+                             IValidador<Pedido> validador)
+        => (_repo, _notif, _validador) = (repo, notif, validador);
+
+    public async Task ProcessarAsync(Pedido p)
+    {
+        _validador.Validar(p);            // SRP: validação isolada
+        await _repo.SalvarAsync(p);       // OCP: troque o repo sem mudar isto
+        await _notif.NotificarAsync(p.Cliente);
+    }
+    // Para adicionar SMS, crie outro INotificador — NÃO mexe aqui (OCP)
+}`,
+  pitfall: `<b>Over-engineering em nome de SOLID</b>: criar uma interface para cada classe, fábricas e camadas de abstração para um CRUD trivial transforma código simples num labirinto. SOLID resolve problemas de <b>mudança e acoplamento</b> — se algo não vai variar nem precisa ser testado isoladamente, a abstração é peso morto. Aplique os princípios onde há dor real de manutenção, não dogmaticamente. O outro extremo (ignorar SOLID) gera as "god classes" impossíveis de testar.`,
+  exercicio: `Pegue uma classe que viola SRP de propósito (uma que valida, persiste e notifica) e refatore aplicando os cinco princípios: extraia interfaces, injete dependências, separe responsabilidades. Depois adicione um novo canal de notificação (SMS) e prove que conseguiu fazer isso <b>sem alterar</b> a classe orquestradora (OCP em ação). Escreva um teste unitário usando mocks das interfaces — você só consegue isso facilmente porque aplicou DIP.`,
+  quando: `SOLID guia decisões de design no dia a dia, especialmente em sistemas que evoluem por anos. É a base teórica de DI, Clean Architecture e código testável. Reconhecer quando aplicar (e quando não) é uma das marcas mais claras de maturidade técnica.`
+},
+{
+  id: "clean-arch",
+  titulo: "Clean Architecture",
+  trilho: "boas",
+  nivel: 0,
+  teoria: `Clean Architecture (Robert C. Martin) organiza o sistema em <b>camadas concêntricas</b> com uma regra de dependência inviolável: <b>as dependências apontam sempre para dentro</b>. O núcleo não conhece o mundo externo; os detalhes (banco, web, frameworks) dependem do núcleo, nunca o contrário.
+
+As camadas, de dentro para fora:
+<b>Domínio (Entities)</b>: as regras de negócio mais fundamentais e os modelos do domínio. Não depende de nada externo. É o coração.
+<b>Aplicação (Use Cases)</b>: orquestra as regras de negócio para casos de uso específicos. Define interfaces (portas) que as camadas externas implementam.
+<b>Infraestrutura</b>: implementações concretas — repositórios (EF Core/Dapper), serviços externos, e-mail. Implementa as interfaces definidas pela aplicação.
+<b>Apresentação</b>: API/UI (ASP.NET Core controllers, MAUI). Ponto de entrada.
+
+A chave é a <b>inversão de dependência</b>: a camada de aplicação define <code>IRepositorioPedido</code>; a infraestrutura a implementa. Assim o domínio não sabe que existe um SQL Server — você pode trocar o banco, o framework web, ou testar tudo isoladamente.
+
+O benefício real: o que importa (regras de negócio) fica protegido e estável, enquanto detalhes voláteis (frameworks, bancos, UI) ficam na periferia, substituíveis. Variantes do mesmo conceito: Hexagonal (Ports & Adapters) e Onion Architecture.`,
+  codigo: `// CAMADA DE DOMÍNIO — não depende de NADA externo
+namespace Dominio;
+public class Pedido
+{
+    public Guid Id { get; private set; } = Guid.NewGuid();
+    public decimal Valor { get; private set; }
+
+    public Pedido(decimal valor)
+    {
+        if (valor <= 0)   // regra de negócio vive AQUI
+            throw new ArgumentException("Valor deve ser positivo");
+        Valor = valor;
+    }
+}
+
+// CAMADA DE APLICAÇÃO — define a PORTA (interface), não a implementação
+namespace Aplicacao;
+public interface IRepositorioPedido          // a aplicação DEFINE o contrato
+{
+    Task SalvarAsync(Dominio.Pedido pedido);
+}
+
+public class CriarPedidoUseCase              // orquestra um caso de uso
+{
+    private readonly IRepositorioPedido _repo;
+    public CriarPedidoUseCase(IRepositorioPedido repo) => _repo = repo;
+
+    public async Task ExecutarAsync(decimal valor)
+    {
+        var pedido = new Dominio.Pedido(valor); // usa o domínio
+        await _repo.SalvarAsync(pedido);        // via abstração
+    }
+}
+
+// CAMADA DE INFRAESTRUTURA — IMPLEMENTA a porta (depende para DENTRO)
+namespace Infraestrutura;
+public class RepositorioPedidoEf : Aplicacao.IRepositorioPedido
+{
+    public Task SalvarAsync(Dominio.Pedido pedido)
+    {
+        // aqui sim: EF Core, SQL, etc. O domínio NÃO sabe disso.
+        return Task.CompletedTask;
+    }
+}
+// Apresentação (API) chama o UseCase; DI conecta a implementação concreta.`,
+  pitfall: `<b>Vazamento de dependências para dentro</b>: colocar atributos do EF Core (<code>[Key]</code>, <code>[Column]</code>) ou anotações de serialização nas entidades de domínio. Isso acopla seu núcleo a um framework de infraestrutura — exatamente o que a arquitetura quer evitar. Use configuração separada (Fluent API, DTOs). Outro erro: aplicar Clean Architecture com todas as camadas em um <b>projeto pequeno e simples</b> — o overhead de pastas, interfaces e mapeamentos não se paga num CRUD; é over-engineering. Reserve para sistemas com regras de negócio ricas e vida longa.`,
+  exercicio: `Estruture uma solução .NET em projetos separados: <code>Dominio</code>, <code>Aplicacao</code>, <code>Infraestrutura</code> e <code>Api</code>, com as referências apontando corretamente (Api → Aplicacao → Dominio; Infraestrutura → Aplicacao). Implemente um caso de uso simples (criar e listar produtos) com a regra de dependência respeitada. Prove o desacoplamento: escreva um teste do UseCase injetando um repositório <b>fake em memória</b>, sem nenhum banco real. Depois troque a implementação de fake para EF Core sem tocar no domínio nem na aplicação.`,
+  quando: `Clean Architecture brilha em sistemas corporativos de médio/grande porte com regras de negócio complexas e que vivem por anos. Protege o investimento no domínio contra mudanças de tecnologia. Saber estruturá-la — e saber quando ela é exagero — é competência central de desenvolvedores sêniores e arquitetos.`
+},
+{
+  id: "clean-code",
+  titulo: "Clean Code",
+  trilho: "boas",
+  nivel: 0,
+  teoria: `Clean Code é o conjunto de práticas para escrever código <b>legível, claro e fácil de manter</b> — código escrito para humanos lerem, não só para a máquina executar. A premissa: você lê código muito mais do que escreve, e código é lido dezenas de vezes ao longo de sua vida. Otimizar para leitura tem ROI altíssimo.
+
+Princípios centrais:
+<b>Nomes reveladores de intenção</b>: <code>diasDesdeUltimoLogin</code> em vez de <code>d</code>. O nome deve dizer o quê e por quê, dispensando comentários.
+<b>Funções pequenas e focadas</b>: uma função faz uma coisa, em um nível de abstração. Funções de 200 linhas com 5 níveis de aninhamento são bugs esperando para acontecer.
+<b>Evitar comentários que explicam o "o quê"</b>: bom código se autoexplica; comentários devem explicar o "porquê" de decisões não óbvias, não parafrasear o código.
+<b>DRY (Don't Repeat Yourself)</b>: duplicação é dívida — uma mudança de regra exige caçar todas as cópias.
+<b>Tratamento de erros claro</b>: exceções significativas em vez de códigos de erro espalhados; falhar rápido e explicitamente.
+<b>Princípio da menor surpresa</b>: o código deve fazer o que parece que faz.
+
+Clean Code é menos sobre regras e mais sobre <b>cuidado e empatia</b> com quem lê depois — frequentemente você mesmo, seis meses no futuro.`,
+  codigo: `// ANTES: nomes ruins, função fazendo demais, números mágicos
+public bool P(List<int> l)
+{
+    int s = 0;
+    for (int i = 0; i < l.Count; i++)
+    {
+        if (l[i] > 18) s += l[i] * 2;
+    }
+    return s > 100;
+}
+
+// DEPOIS: intenção clara, funções focadas, sem números mágicos
+private const int IdadeMinima = 18;
+private const int FatorBonus = 2;
+private const int LimiteAprovacao = 100;
+
+public bool QualificaParaBonus(List<int> idades)
+{
+    int pontuacao = CalcularPontuacaoBonus(idades);
+    return pontuacao > LimiteAprovacao;
+}
+
+private int CalcularPontuacaoBonus(List<int> idades)
+    => idades
+        .Where(idade => idade > IdadeMinima)
+        .Sum(idade => idade * FatorBonus);
+
+// Falhar rápido e explícito, com guard clauses
+public void ProcessarPagamento(Pagamento? pagamento)
+{
+    if (pagamento is null)
+        throw new ArgumentNullException(nameof(pagamento));
+    if (pagamento.Valor <= 0)
+        throw new ArgumentException("Valor deve ser positivo",
+                                    nameof(pagamento));
+    // caminho feliz, sem aninhamento profundo
+    Executar(pagamento);
+}`,
+  pitfall: `<b>Comentar código ruim em vez de melhorá-lo</b>: um comentário explicando o que uma variável <code>x</code> significa é um pedido de socorro — renomeie a variável. Comentários ficam desatualizados e mentem; o código não. Outro extremo a evitar: <b>DRY mal aplicado</b> — abstrair duas coisas que <i>parecem</i> iguais mas evoluem por razões diferentes cria um acoplamento ruim. Duplicação às vezes é melhor que a abstração errada. E nomes "espertos"/abreviados sacrificam clareza por brevidade que ninguém pediu.`,
+  exercicio: `Pegue um trecho de código seu (ou escreva um intencionalmente ruim): nomes de uma letra, uma função longa que faz várias coisas, números mágicos, aninhamento profundo. Refatore-o aplicando Clean Code: renomeie com intenção, extraia funções pequenas, nomeie as constantes, use guard clauses para reduzir aninhamento. Compare os dois lado a lado e peça para alguém (ou para si mesmo dias depois) ler ambos — a diferença de esforço para entender é a prova.`,
+  quando: `Em cada linha que você escreve, todos os dias. É a prática de maior impacto cumulativo na sua carreira: código limpo reduz bugs, acelera onboarding, facilita revisões e torna a manutenção sustentável. A diferença entre um time que avança e um atolado em código legado é, em grande parte, Clean Code.`
+},
+{
+  id: "ddd",
+  titulo: "Conceitos de Design Orientado a Domínio (DDD)",
+  trilho: "boas",
+  nivel: 0,
+  teoria: `Domain-Driven Design (Eric Evans) é uma abordagem para modelar software complexo <b>centrada no domínio do negócio</b>. A ideia central: o código deve refletir profundamente o domínio real, usando a mesma linguagem que os especialistas do negócio usam.
+
+Dois grupos de conceitos:
+
+<b>Design estratégico</b> (visão macro):
+<b>Linguagem Ubíqua</b>: um vocabulário compartilhado entre devs e especialistas de negócio, usado no código, nas conversas e na documentação. Acaba com a tradução constante entre "termos técnicos" e "termos de negócio".
+<b>Bounded Context</b>: uma fronteira explícita onde um modelo e sua linguagem fazem sentido. "Cliente" significa coisas diferentes em Vendas e em Suporte — cada contexto tem seu modelo. (É a base para definir fronteiras de microsserviços.)
+
+<b>Design tático</b> (visão micro — os blocos de construção):
+<b>Entidade</b>: objeto com identidade própria que persiste no tempo (um Pedido com seu Id).
+<b>Value Object</b>: definido por seus atributos, sem identidade, imutável (um Endereço, um Dinheiro).
+<b>Aggregate</b>: um cluster de entidades/value objects tratado como uma unidade, com uma <b>raiz</b> que garante as invariantes e é o único ponto de acesso externo.
+<b>Repository</b>: abstração para persistir e recuperar aggregates.
+<b>Domain Service</b>: lógica de domínio que não pertence naturalmente a uma entidade.
+<b>Domain Event</b>: algo relevante que aconteceu no domínio.
+
+DDD não é sobre frameworks — é uma forma de pensar e modelar que faz o código contar a história do negócio.`,
+  codigo: `// VALUE OBJECT: sem identidade, imutável, validado na criação
+public record Dinheiro
+{
+    public decimal Valor { get; }
+    public string Moeda { get; }
+
+    public Dinheiro(decimal valor, string moeda)
+    {
+        if (valor < 0) throw new ArgumentException("Valor negativo");
+        Valor = valor;
+        Moeda = moeda;
+    }
+    public Dinheiro Somar(Dinheiro outro)
+    {
+        if (outro.Moeda != Moeda)
+            throw new InvalidOperationException("Moedas diferentes");
+        return new Dinheiro(Valor + outro.Valor, Moeda);
+    }
+}
+
+// AGGREGATE ROOT: protege invariantes, único ponto de acesso
+public class Pedido   // entidade raiz do aggregate
+{
+    public Guid Id { get; } = Guid.NewGuid();
+    private readonly List<ItemPedido> _itens = new();
+    public IReadOnlyList<ItemPedido> Itens => _itens.AsReadOnly();
+
+    // a raiz controla as mudanças — invariantes garantidas aqui
+    public void AdicionarItem(string produto, int qtd, Dinheiro preco)
+    {
+        if (qtd <= 0)
+            throw new ArgumentException("Quantidade inválida");
+        _itens.Add(new ItemPedido(produto, qtd, preco));
+        // ninguém adiciona item por fora — só via a raiz (consistência)
+    }
+
+    public Dinheiro Total() =>
+        _itens.Select(i => i.Subtotal())
+              .Aggregate(new Dinheiro(0, "BRL"), (acc, v) => acc.Somar(v));
+}
+
+public record ItemPedido(string Produto, int Quantidade, Dinheiro Preco)
+{
+    public Dinheiro Subtotal() =>
+        new Dinheiro(Preco.Valor * Quantidade, Preco.Moeda);
+}
+
+// REPOSITORY: abstração de persistência do aggregate
+public interface IRepositorioPedido
+{
+    Task<Pedido?> ObterPorIdAsync(Guid id);
+    Task AdicionarAsync(Pedido pedido);  // persiste o aggregate inteiro
+}`,
+  pitfall: `<b>Modelo de domínio anêmico</b>: criar "entidades" que são só sacos de propriedades públicas (get/set) com toda a lógica de negócio em "services" externos. Isso é programação procedural disfarçada de OO e desperdiça o ponto do DDD — a lógica deve viver junto dos dados que ela governa, nas entidades e aggregates. Outro erro: aplicar todo o aparato tático do DDD (aggregates, value objects, domain events) em <b>CRUDs simples sem complexidade de domínio</b> — DDD tem custo e só se paga quando há regras de negócio ricas e em evolução. Para um cadastro simples, é exagero.`,
+  exercicio: `Modele um domínio com complexidade real — por exemplo, uma conta bancária com regras (não pode sacar além do saldo + limite, transferências exigem moedas iguais). Crie: um Value Object <code>Dinheiro</code> imutável com operações, uma entidade/aggregate <code>Conta</code> que protege suas invariantes (toda mudança de saldo passa por métodos que validam), e uma interface de Repository. Garanta que é <b>impossível</b> colocar a conta num estado inválido por fora do aggregate. Depois identifique dois Bounded Contexts diferentes onde "Conta" significaria coisas distintas.`,
+  quando: `DDD é a abordagem de eleição para sistemas com <b>domínio de negócio complexo e em evolução</b> (financeiro, logística, seguros, e-commerce sofisticado). Conecta-se diretamente a Clean Architecture (o domínio do DDD vive no núcleo) e a microsserviços (bounded contexts definem fronteiras). É um corpo de conhecimento central para arquitetos e desenvolvedores sêniores que modelam sistemas complexos.`
+},
+{
+  id: "design-patterns",
+  titulo: "Design Patterns",
+  trilho: "boas",
+  nivel: 0,
+  teoria: `Design Patterns são <b>soluções reutilizáveis e testadas</b> para problemas recorrentes de design de software, catalogadas pelo "Gang of Four" (GoF). Não são código pronto para copiar — são <b>templates de solução</b> e, igualmente importante, um <b>vocabulário comum</b>: dizer "use um Strategy aqui" comunica uma estrutura inteira em duas palavras.
+
+As três categorias clássicas:
+
+<b>Criacionais</b> (como criar objetos): <b>Factory Method</b>/<b>Abstract Factory</b> (delegar a criação), <b>Builder</b> (construir objetos complexos passo a passo), <b>Singleton</b> (uma única instância — frequentemente um anti-padrão hoje, substituído por DI).
+
+<b>Estruturais</b> (como compor objetos): <b>Adapter</b> (compatibilizar interfaces incompatíveis), <b>Decorator</b> (adicionar comportamento dinamicamente sem herança), <b>Facade</b> (interface simples para um subsistema complexo), <b>Proxy</b> (substituto que controla acesso).
+
+<b>Comportamentais</b> (como objetos interagem): <b>Strategy</b> (algoritmos intercambiáveis — onipresente em C# via delegates), <b>Observer</b> (notificação de mudanças — é o que eventos implementam), <b>Command</b> (encapsular uma ação como objeto), <b>Template Method</b>, <b>Mediator</b>.
+
+O salto de maturidade: parar de "aplicar patterns para parecer sofisticado" e começar a <b>reconhecer o problema</b> que cada pattern resolve, aplicando-o só quando o problema realmente aparece. Muitos patterns do GoF, aliás, são embutidos ou facilitados pelo próprio C#/.NET (Strategy via Func, Observer via events, Iterator via IEnumerable).`,
+  codigo: `// STRATEGY: algoritmos intercambiáveis (em C#, via delegate é idiomático)
+public class CalculadoraFrete
+{
+    // a "estratégia" é injetada — troca o algoritmo sem mudar a classe
+    public decimal Calcular(decimal peso, Func<decimal, decimal> estrategia)
+        => estrategia(peso);
+}
+var calc = new CalculadoraFrete();
+decimal sedex = calc.Calcular(2.5m, p => p * 10 + 15);
+decimal pac   = calc.Calcular(2.5m, p => p * 6);
+
+// DECORATOR: adiciona comportamento sem herança nem alterar o original
+public interface INotificador { void Enviar(string msg); }
+
+public class NotificadorBase : INotificador
+{
+    public void Enviar(string msg) => Console.WriteLine($"Email: {msg}");
+}
+public class NotificadorComLog : INotificador   // "embrulha" outro
+{
+    private readonly INotificador _interno;
+    public NotificadorComLog(INotificador interno) => _interno = interno;
+    public void Enviar(string msg)
+    {
+        Console.WriteLine($"[LOG] enviando: {msg}");  // comportamento extra
+        _interno.Enviar(msg);                          // delega ao original
+    }
+}
+// empilhável: log -> retry -> base, sem tocar em NotificadorBase
+INotificador n = new NotificadorComLog(new NotificadorBase());
+
+// FACTORY METHOD: delega a decisão de qual objeto criar
+public interface IRelatorio { string Gerar(); }
+public static class RelatorioFactory
+{
+    public static IRelatorio Criar(string tipo) => tipo switch
+    {
+        "pdf"  => new RelatorioPdf(),
+        "html" => new RelatorioHtml(),
+        _ => throw new ArgumentException($"Tipo desconhecido: {tipo}")
+    };
+}`,
+  pitfall: `<b>"Pattern-itis"</b> — forçar patterns onde não há problema. Envolver um CRUD simples em Factory + Repository + Strategy + Decorator adiciona camadas de indireção que escondem a lógica em vez de clarificá-la. Pattern é resposta a um problema específico de design; sem o problema, é só complexidade gratuita. O sinal de alerta: "vou usar o pattern X" antes de identificar a dor que ele cura. Outro: usar <b>Singleton</b> como atalho para estado global — em .NET moderno, isso é quase sempre melhor resolvido com DI (registro Singleton no container, que mantém a testabilidade).`,
+  exercicio: `Implemente três patterns resolvendo problemas reais: (1) <b>Strategy</b> para diferentes formas de cálculo de desconto (via Func e via interface — compare); (2) <b>Decorator</b> empilhando comportamentos num serviço de notificação (base → com log → com retry), provando que você adiciona recursos sem tocar na classe base; (3) <b>Observer</b> usando eventos do C# para notificar múltiplos interessados sobre uma mudança de estado. Para cada um, escreva uma frase explicando QUAL problema ele resolveu — se você não conseguir, o pattern não era necessário.`,
+  quando: `Design Patterns aparecem constantemente — muitos já estão embutidos nos frameworks que você usa (DI é Strategy + Factory, events são Observer, middleware é Chain of Responsibility). O valor real é duplo: reconhecer patterns no código alheio/dos frameworks para entendê-los rápido, e ter um repertório de soluções para problemas de design quando eles surgem. É vocabulário essencial em discussões técnicas de qualquer time maduro.`
+}
+
+];
+
+
+// ============================================================
+// APP — monta a interface a partir de window.CONTEUDO_P1..P4
+// ============================================================
+(function(){
+  "use strict";
+
+  // --- Consolida o conteúdo na ordem dos trilhos/níveis ---
+  var TOPICS = []
+    .concat(window.CONTEUDO_P1 || [])
+    .concat(window.CONTEUDO_P2 || [])
+    .concat(window.CONTEUDO_P3 || [])
+    .concat(window.CONTEUDO_P4 || []);
+
+  var byId = {};
+  TOPICS.forEach(function(t){ byId[t.id] = t; });
+
+  var TRILHOS = {
+    csharp: { nome:"C#", cls:"spine" },
+    infra:  { nome:"Infraestrutura", cls:"infra" },
+    boas:   { nome:"Boas Práticas", cls:"boas" }
+  };
+  var NIVEL_LABEL = {
+    1:"Nível 1 de profundidade",
+    2:"Nível 2 de profundidade",
+    3:"Nível 3 de profundidade"
+  };
+
+  // ---------- PROGRESSO (localStorage) ----------
+  var LS_KEY = "carreiraT_dotnet_progresso";
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch(e){ done = {}; }
+  function salvar(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(done)); }catch(e){} }
+  function isDone(id){ return !!done[id]; }
+  function toggleDone(id){
+    if(done[id]) delete done[id]; else done[id] = true;
+    salvar(); atualizarProgresso();
+  }
+
+  // ---------- SYNTAX HIGHLIGHT ----------
+  function esc(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  var CS_KW = ("public private protected internal static void async await class struct interface enum record "
+    + "return new if else for foreach while do switch case break continue using namespace var this base "
+    + "override virtual abstract sealed readonly const get set init throw try catch finally true false null "
+    + "in out ref params is as typeof default partial event delegate where lock yield from select "
+    + "global add remove when not and or").split(/\s+/);
+  var CS_TYPES = ("int string bool decimal double float long short byte char object Task Func Action Predicate "
+    + "List Dictionary HashSet Queue Stack IEnumerable IQueryable ICollection IList Guid DateTime Exception "
+    + "ArgumentException InvalidOperationException ArgumentNullException Console File Directory Path Stream "
+    + "FileStream StreamReader StreamWriter HttpClient HttpResponseMessage JsonSerializer JsonSerializerOptions "
+    + "EventHandler EventArgs Expression IDisposable Type PropertyInfo MethodInfo Attribute SemaphoreSlim "
+    + "Interlocked Parallel ServiceCollection IServiceCollection WebApplication Results IServiceProvider "
+    + "SqlConnection Dinheiro Pedido Cliente Produto ItemPedido Stopwatch GC Activator Math "
+    + "ObservableObject ObservableCollection").split(/\s+/);
+
+  function highlight(code, lang){
+    // protege strings e comentários primeiro com placeholders
+    var slots = [];
+    // placeholder só com letras (índice em base-alfabética) — imune às regex
+    // de palavra-chave (não está nas listas), número e chamada de método.
+    function encIdx(n){
+      var s="";
+      do { s = String.fromCharCode(65 + (n%26)) + s; n = Math.floor(n/26); } while(n>0);
+      return s;
+    }
+    function stash(html){ slots.push(html); return "QXZSLOT"+encIdx(slots.length-1)+"SLOTXZQ"; }
+
+    var src = esc(code);
+
+    if(lang === "csharp"){
+      // comentários de linha
+      src = src.replace(/\/\/[^\n]*/g, function(m){ return stash('<span class="tk-com">'+m+'</span>'); });
+      // strings ( "..."  $"..."  @"..." )  e chars
+      src = src.replace(/(\$@|@\$|\$|@)?&quot;(?:[^&]|&(?!quot;))*?&quot;/g, function(m){ return stash('<span class="tk-str">'+m+'</span>'); });
+      src = src.replace(/'(?:\\.|[^'\\])'/g, function(m){ return stash('<span class="tk-str">'+m+'</span>'); });
+      // números
+      src = src.replace(/\b(\d[\d_]*\.?\d*[fmdLu]?)\b/gi, '<span class="tk-num">$1</span>');
+      // atributos [Algo]
+      src = src.replace(/(\[)([A-Z]\w*(?:\([^\]]*\))?)(\])/g, function(_,a,b,c){ return a+'<span class="tk-attr">'+b+'</span>'+c; });
+      // palavras
+      src = src.replace(/\b[A-Za-z_]\w*\b/g, function(w){
+        if(CS_KW.indexOf(w) >= 0) return '<span class="tk-kw">'+w+'</span>';
+        if(CS_TYPES.indexOf(w) >= 0) return '<span class="tk-typ">'+w+'</span>';
+        return w;
+      });
+      // chamadas de método .Nome(  e Nome(
+      src = src.replace(/([A-Za-z_]\w*)(\s*\()/g, function(m,n,p){
+        if(n.indexOf("tk-")>=0) return m;
+        return '<span class="tk-fn">'+n+'</span>'+p;
+      });
+    } else if(lang === "bash" || lang === "dockerfile"){
+      src = src.replace(/#[^\n]*/g, function(m){ return stash('<span class="tk-com">'+m+'</span>'); });
+      src = src.replace(/&quot;[^&]*?&quot;/g, function(m){ return stash('<span class="tk-str">'+m+'</span>'); });
+      var SHKW = ("FROM WORKDIR COPY RUN EXPOSE ENTRYPOINT CMD ENV AS cd ls pwd mkdir cp mv rm cat grep wc sort "
+        + "echo export dotnet git docker az tee").split(/\s+/);
+      src = src.replace(/\b[A-Za-z_][\w-]*\b/g, function(w){
+        if(SHKW.indexOf(w) >= 0) return '<span class="tk-kw">'+w+'</span>';
+        return w;
+      });
+      src = src.replace(/(\$\w+|\$\{[^}]+\})/g, '<span class="tk-num">$1</span>');
+    } else if(lang === "sql"){
+      src = src.replace(/--[^\n]*/g, function(m){ return stash('<span class="tk-com">'+m+'</span>'); });
+      src = src.replace(/'[^']*'/g, function(m){ return stash('<span class="tk-str">'+m+'</span>'); });
+      var SQLKW = ("SELECT FROM WHERE INNER LEFT RIGHT JOIN ON GROUP BY HAVING ORDER ASC DESC INSERT INTO VALUES "
+        + "UPDATE SET DELETE CREATE TABLE INDEX ALTER DROP BEGIN COMMIT ROLLBACK TRANSACTION AS COUNT SUM AVG "
+        + "MIN MAX AND OR NOT NULL IS IN").split(/\s+/);
+      src = src.replace(/\b[A-Za-z_]\w*\b/g, function(w){
+        if(SQLKW.indexOf(w.toUpperCase()) >= 0) return '<span class="tk-kw">'+w+'</span>';
+        return w;
+      });
+      src = src.replace(/\b(\d+\.?\d*)\b/g, '<span class="tk-num">$1</span>');
+    } else if(lang === "xml"){
+      src = src.replace(/&lt;!--[\s\S]*?--&gt;/g, function(m){ return stash('<span class="tk-com">'+m+'</span>'); });
+      src = src.replace(/&quot;[^&]*?&quot;/g, function(m){ return stash('<span class="tk-str">'+m+'</span>'); });
+      src = src.replace(/(&lt;\/?)([\w.:-]+)/g, function(_,a,b){ return a+'<span class="tk-tag">'+b+'</span>'; });
+      src = src.replace(/\b([\w.:-]+)(=)/g, '<span class="tk-attr">$1</span>$2');
+    }
+
+    // restaura placeholders (índice alfabético base-26)
+    src = src.replace(/QXZSLOT([A-Z]+)SLOTXZQ/g, function(_,a){
+      var n=0; for(var i=0;i<a.length;i++){ n = n*26 + (a.charCodeAt(i)-65); }
+      return slots[n];
+    });
+    return src;
+  }
+
+  function detectLang(code){
+    var c = code.trim();
+    // Dockerfile: FROM logo no início do bloco
+    if(/^(FROM\s|# Dockerfile|#.*Dockerfile)/.test(c)) return "dockerfile";
+    // XML/XAML: começa com tag ou comentário de marcação
+    if(/^(&lt;|<)[A-Za-z!\/]/.test(esc(c).trim()) || /^<!--/.test(c) ||
+       /<(ContentPage|ItemGroup|PackageReference|Label|Button|VerticalStackLayout)/.test(c)) return "xml";
+    // SQL: precisa de palavra-chave SQL forte no início de alguma linha, sem sintaxe C#
+    if(/^\s*(SELECT |INSERT INTO|UPDATE |DELETE FROM|CREATE TABLE|CREATE INDEX|BEGIN TRANSACTION)/im.test(c)
+       && !/=>|\bpublic\b|\bclass\b|\bvar\b|^\s*(az|dotnet|git|docker)\s/m.test(c)) return "sql";
+    // Bash/CLI: comandos de shell no início de linha, sem sintaxe C#
+    if(/^\s*(#|git |dotnet |docker |az |cd |export |mkdir |ls |cat |echo |pwd )/m.test(c)
+       && !/;|=>|\bpublic\b|\bclass\b|\bnamespace\b/.test(c)) return "bash";
+    return "csharp";
+  }
+
+  function codeBlock(code, cap){
+    var lang = detectLang(code);
+    var hl = highlight(code, lang);
+    var capHtml = cap ? '<p class="code-cap">'+cap+'</p>' : '';
+    return capHtml + '<div class="codeblock">'
+      + '<button class="copy" data-code="'+encodeURIComponent(code)+'">copiar</button>'
+      + '<pre><code>'+hl+'</code></pre></div>';
+  }
+
+  // ---------- NAV LATERAL ----------
+  function grupos(){
+    // retorna estrutura agrupada: csharp por nível, infra, boas
+    var g = [
+      { trilho:"csharp", nivel:1, titulo:"C# · Nível 1", topics:[] },
+      { trilho:"csharp", nivel:2, titulo:"C# · Nível 2", topics:[] },
+      { trilho:"csharp", nivel:3, titulo:"C# · Nível 3", topics:[] },
+      { trilho:"infra",  nivel:0, titulo:"Infraestrutura", topics:[] },
+      { trilho:"boas",   nivel:0, titulo:"Boas Práticas", topics:[] }
+    ];
+    TOPICS.forEach(function(t){
+      var grp = g.find(function(x){ return x.trilho===t.trilho && (t.trilho!=="csharp" || x.nivel===t.nivel); });
+      if(grp) grp.topics.push(t);
+    });
+    return g;
+  }
+
+  function renderNav(){
+    var nav = document.getElementById("nav");
+    nav.innerHTML = "";
+    grupos().forEach(function(grp){
+      var cls = grp.trilho==="csharp" ? "" : grp.trilho;
+      var wrap = document.createElement("div");
+      wrap.className = "nav-group " + cls;
+      var feitos = grp.topics.filter(function(t){return isDone(t.id);}).length;
+      var pct = grp.topics.length ? Math.round(feitos/grp.topics.length*100) : 0;
+      wrap.innerHTML = '<div class="head"><span class="dot"></span>'+grp.titulo
+        + '<span class="mini-bar"><i data-grp="'+grp.trilho+grp.nivel+'" style="width:'+pct+'%"></i></span></div>';
+      grp.topics.forEach(function(t){
+        var item = document.createElement("div");
+        item.className = "nav-item" + (isDone(t.id)?" done":"");
+        item.dataset.id = t.id;
+        var nv = t.trilho==="csharp" ? '<span class="nv n'+t.nivel+'">N'+t.nivel+'</span>' : '';
+        item.innerHTML = '<span class="check">✓</span><span class="nv-title">'+t.titulo+'</span>'+nv;
+        item.addEventListener("click", function(){ abrirTopico(t.id); fecharMenu(); });
+        wrap.appendChild(item);
+      });
+      nav.appendChild(wrap);
+    });
+  }
+
+  // ---------- MAPA EM T ----------
+  function renderTmap(){
+    var grid = document.getElementById("tmapGrid");
+    grid.innerHTML = "";
+
+    var colInfra = TOPICS.filter(function(t){return t.trilho==="infra";});
+    var colBoas  = TOPICS.filter(function(t){return t.trilho==="boas";});
+    var n1 = TOPICS.filter(function(t){return t.trilho==="csharp"&&t.nivel===1;});
+    var n2 = TOPICS.filter(function(t){return t.trilho==="csharp"&&t.nivel===2;});
+    var n3 = TOPICS.filter(function(t){return t.trilho==="csharp"&&t.nivel===3;});
+
+    function node(t){
+      var nv = t.trilho==="csharp" ? '<span class="tn-nv">N'+t.nivel+'</span>' : '';
+      return '<div class="tnode'+(isDone(t.id)?" done":"")+'" data-id="'+t.id+'">'
+        + '<span class="tn-check">✓</span><span class="tn-title">'+t.titulo+'</span>'+nv+'</div>';
+    }
+
+    // coluna Infra
+    var cI = document.createElement("div");
+    cI.className = "tcol";
+    cI.innerHTML = '<div class="tcol-head">Infraestrutura <span class="ct">'+colInfra.length+'</span></div>'
+      + '<div class="tcol-body">' + colInfra.map(node).join("") + '</div>';
+
+    // coluna central C# (spine)
+    var cC = document.createElement("div");
+    cC.className = "tcol spine";
+    cC.innerHTML = '<div class="tcol-head">C# — Linguagem <span class="ct">'+(n1.length+n2.length+n3.length)+'</span></div>'
+      + '<div class="tcol-body">'
+      + '<div class="lvl-label l1"><b>Nível 1</b> · fundação</div>' + n1.map(node).join("")
+      + '<div class="lvl-label l2"><b>Nível 2</b> · profissional</div>' + n2.map(node).join("")
+      + '<div class="lvl-label l3"><b>Nível 3</b> · avançado</div>' + n3.map(node).join("")
+      + '</div>';
+
+    // coluna Boas Práticas
+    var cB = document.createElement("div");
+    cB.className = "tcol";
+    cB.innerHTML = '<div class="tcol-head">Boas Práticas <span class="ct">'+colBoas.length+'</span></div>'
+      + '<div class="tcol-body">' + colBoas.map(node).join("") + '</div>';
+
+    grid.appendChild(cI); grid.appendChild(cC); grid.appendChild(cB);
+
+    grid.querySelectorAll(".tnode").forEach(function(el){
+      el.addEventListener("click", function(){ abrirTopico(el.dataset.id); });
+    });
+  }
+
+  // ---------- PAINEL DO TÓPICO ----------
+  function abrirTopico(id){
+    var t = byId[id];
+    if(!t) return;
+    var idx = TOPICS.indexOf(t);
+    var prev = TOPICS[idx-1], next = TOPICS[idx+1];
+
+    var trilhoNome = TRILHOS[t.trilho].nome;
+    var trilhoCls = TRILHOS[t.trilho].cls;
+    var nivelTag = t.trilho==="csharp"
+      ? '<span class="tag n'+t.nivel+'">'+NIVEL_LABEL[t.nivel]+'</span>' : '';
+
+    var codigoHtml = "";
+    if(t.codigo && t.codigo2){
+      codigoHtml = '<div class="two-code">'
+        + codeBlock(t.codigo, "ViewModel · C#")
+        + codeBlock(t.codigo2, "View · XAML")
+        + '</div>';
+    } else if(t.codigo){
+      codigoHtml = codeBlock(t.codigo);
+    }
+
+    var html = ''
+      + '<div class="crumbs">'
+        + '<a id="crumbHome">Mapa em T</a><span class="sep">/</span>'
+        + '<span>'+trilhoNome+'</span><span class="sep">/</span>'
+        + '<span style="color:var(--ink-soft)">'+t.titulo+'</span>'
+      + '</div>'
+      + '<div class="topic-head">'
+        + '<h2>'+t.titulo+'</h2>'
+        + '<span class="tag '+trilhoCls+'">'+trilhoNome+'</span>'
+        + nivelTag
+      + '</div>'
+      + '<div class="actions">'
+        + '<button class="mark-done'+(isDone(id)?" is-done":"")+'" id="markBtn">'
+          + '<span class="bx">✓</span><span id="markTxt">'+(isDone(id)?"Concluído":"Marcar como concluído")+'</span>'
+        + '</button>'
+      + '</div>'
+
+      + '<div class="sec teoria">'
+        + '<div class="sec-head"><span class="gi">◆</span>Conceito &amp; profundidade</div>'
+        + '<div class="sec-body">'+ paragrafos(t.teoria) +'</div>'
+      + '</div>'
+
+      + (codigoHtml ? '<div class="sec codigo">'
+          + '<div class="sec-head"><span class="gi">&lt;/&gt;</span>Na prática · código</div>'
+          + '<div class="sec-body">'+ codigoHtml +'</div>'
+        + '</div>' : '')
+
+      + '<div class="sec pitfall">'
+        + '<div class="sec-head"><span class="gi">▲</span>A armadilha</div>'
+        + '<div class="sec-body">'+ paragrafos(t.pitfall) +'</div>'
+      + '</div>'
+
+      + '<div class="sec exercicio">'
+        + '<div class="sec-head"><span class="gi">✎</span>Exercício para fixar</div>'
+        + '<div class="sec-body">'+ paragrafos(t.exercicio) +'</div>'
+      + '</div>'
+
+      + '<div class="sec quando">'
+        + '<div class="sec-head"><span class="gi">◷</span>Quando usar de verdade</div>'
+        + '<div class="sec-body">'+ paragrafos(t.quando) +'</div>'
+      + '</div>'
+
+      + '<div class="topic-nav">'
+        + (prev ? '<div class="pager prev" data-id="'+prev.id+'"><div class="dir">← anterior</div><div class="ttl">'+prev.titulo+'</div></div>'
+                : '<div class="pager prev disabled"><div class="dir">← anterior</div><div class="ttl">—</div></div>')
+        + (next ? '<div class="pager next" data-id="'+next.id+'"><div class="dir">próximo →</div><div class="ttl">'+next.titulo+'</div></div>'
+                : '<div class="pager next disabled"><div class="dir">próximo →</div><div class="ttl">—</div></div>')
+      + '</div>';
+
+    var panel = document.getElementById("topicPanel");
+    panel.innerHTML = html;
+
+    // mostra painel, esconde home/busca
+    document.getElementById("home").style.display = "none";
+    document.getElementById("searchResults").classList.remove("show");
+    panel.classList.add("show");
+    window.scrollTo({top:0, behavior:"smooth"});
+
+    // marca ativo na nav
+    document.querySelectorAll(".nav-item").forEach(function(el){
+      el.classList.toggle("active", el.dataset.id===id);
+    });
+
+    // listeners
+    document.getElementById("markBtn").addEventListener("click", function(){
+      toggleDone(id);
+      this.classList.toggle("is-done", isDone(id));
+      document.getElementById("markTxt").textContent = isDone(id)?"Concluído":"Marcar como concluído";
+    });
+    document.getElementById("crumbHome").addEventListener("click", irHome);
+    panel.querySelectorAll(".pager:not(.disabled)").forEach(function(el){
+      el.addEventListener("click", function(){ abrirTopico(el.dataset.id); });
+    });
+    panel.querySelectorAll(".copy").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var code = decodeURIComponent(btn.dataset.code);
+        navigator.clipboard.writeText(code).then(function(){
+          btn.textContent = "copiado ✓"; btn.classList.add("ok");
+          setTimeout(function(){ btn.textContent="copiar"; btn.classList.remove("ok"); }, 1600);
+        });
+      });
+    });
+  }
+
+  function paragrafos(txt){
+    return txt.split(/\n\n+/).map(function(p){ return '<p>'+p.trim().replace(/\n/g,"<br>")+'</p>'; }).join("");
+  }
+
+  // ---------- BUSCA ----------
+  function buscar(q){
+    q = q.trim().toLowerCase();
+    var home = document.getElementById("home");
+    var sr = document.getElementById("searchResults");
+    var panel = document.getElementById("topicPanel");
+
+    if(!q){
+      sr.classList.remove("show");
+      panel.classList.remove("show");
+      home.style.display = "";
+      return;
+    }
+    home.style.display = "none";
+    panel.classList.remove("show");
+    sr.classList.add("show");
+
+    var hits = TOPICS.map(function(t){
+      var hay = (t.titulo+" "+t.teoria+" "+(t.codigo||"")+" "+t.pitfall+" "+t.quando+" "+t.exercicio).toLowerCase();
+      var pos = hay.indexOf(q);
+      return pos>=0 ? {t:t, pos:pos, hay:hay} : null;
+    }).filter(Boolean);
+
+    var head = document.getElementById("srHead");
+    var list = document.getElementById("srList");
+
+    if(!hits.length){
+      head.textContent = "";
+      list.innerHTML = '<div class="empty">Nenhum tópico encontrado para “'+esc(q)+'”.</div>';
+      return;
+    }
+    head.textContent = hits.length + (hits.length===1?" tópico encontrado":" tópicos encontrados") + " para “"+q+"”";
+    list.innerHTML = hits.map(function(h){
+      var t = h.t;
+      // snippet ao redor do match
+      var raw = (t.teoria).replace(/<[^>]+>/g,"");
+      var lp = raw.toLowerCase().indexOf(q);
+      var snip;
+      if(lp>=0){
+        var start = Math.max(0, lp-60);
+        snip = (start>0?"…":"") + raw.slice(start, lp+q.length+90) + "…";
+      } else {
+        snip = raw.slice(0,150)+"…";
+      }
+      snip = esc(snip).replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"), "<mark>$1</mark>");
+      var tril = TRILHOS[t.trilho];
+      var nv = t.trilho==="csharp" ? ' · N'+t.nivel : '';
+      return '<div class="sr-item" data-id="'+t.id+'">'
+        + '<div class="sr-title">'+esc(t.titulo)+' <span class="tn-nv">'+tril.nome+nv+'</span></div>'
+        + '<div class="sr-snip">'+snip+'</div></div>';
+    }).join("");
+
+    list.querySelectorAll(".sr-item").forEach(function(el){
+      el.addEventListener("click", function(){
+        document.getElementById("searchInput").value = "";
+        abrirTopico(el.dataset.id);
+      });
+    });
+  }
+
+  // ---------- PROGRESSO GERAL ----------
+  function atualizarProgresso(){
+    var total = TOPICS.length;
+    var feitos = TOPICS.filter(function(t){return isDone(t.id);}).length;
+    var pct = total ? Math.round(feitos/total*100) : 0;
+    document.getElementById("overallPct").textContent = pct + "%";
+    document.getElementById("overallBar").style.width = pct + "%";
+
+    // mini-barras
+    grupos().forEach(function(grp){
+      var bar = document.querySelector('[data-grp="'+grp.trilho+grp.nivel+'"]');
+      if(bar){
+        var f = grp.topics.filter(function(t){return isDone(t.id);}).length;
+        bar.style.width = (grp.topics.length? Math.round(f/grp.topics.length*100):0) + "%";
+      }
+    });
+
+    // sincroniza checks visuais
+    document.querySelectorAll(".nav-item").forEach(function(el){
+      el.classList.toggle("done", isDone(el.dataset.id));
+    });
+    document.querySelectorAll(".tnode").forEach(function(el){
+      el.classList.toggle("done", isDone(el.dataset.id));
+    });
+  }
+
+  // ---------- NAVEGAÇÃO / MENU ----------
+  function irHome(){
+    document.getElementById("topicPanel").classList.remove("show");
+    document.getElementById("searchResults").classList.remove("show");
+    document.getElementById("home").style.display = "";
+    document.getElementById("searchInput").value = "";
+    document.querySelectorAll(".nav-item").forEach(function(el){el.classList.remove("active");});
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function fecharMenu(){
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("scrim").classList.remove("show");
+  }
+  function abrirMenu(){
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("scrim").classList.add("show");
+  }
+
+  // ---------- INIT ----------
+  function init(){
+    renderNav();
+    renderTmap();
+    atualizarProgresso();
+
+    document.getElementById("homeBtn").addEventListener("click", irHome);
+    document.getElementById("menuBtn").addEventListener("click", abrirMenu);
+    document.getElementById("scrim").addEventListener("click", fecharMenu);
+
+    var si = document.getElementById("searchInput");
+    var deb;
+    si.addEventListener("input", function(){
+      clearTimeout(deb);
+      var v = si.value;
+      deb = setTimeout(function(){ buscar(v); }, 120);
+    });
+
+    document.addEventListener("keydown", function(e){
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){
+        e.preventDefault(); si.focus(); si.select();
+      }
+      if(e.key==="Escape" && document.activeElement===si){ si.value=""; buscar(""); si.blur(); }
+    });
+  }
+
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
